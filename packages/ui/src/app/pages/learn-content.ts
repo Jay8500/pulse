@@ -16,6 +16,10 @@ export interface Lesson {
   why?: string;
   /** Show the animated event loop explainer. */
   viz?: boolean;
+  /** Hands-on: something to run yourself, and exactly what you will see. */
+  tryIt?: { code: string; file?: string; output: string; note?: string };
+  /** Interview chapter: the one-liner to say. */
+  say?: string;
   /** Link into the live demo dashboard. */
   see?: { text: string; tab: 'overview' | 'loop' | 'routes' | 'security' };
 }
@@ -35,7 +39,34 @@ export interface Chapter {
   lessons: Lesson[];
   /** Glossary chapters show terms instead of lessons. */
   terms?: Term[];
+  /** Quiz chapters show questions with a hidden answer. */
+  quiz?: Array<{ q: string; a: string }>;
 }
+
+/** "Start here" paths at the top of /learn. Chapter ids to read, in order. */
+export const PATHS = [
+  {
+    icon: 'users',
+    title: 'Not a developer?',
+    text: 'Understand what Node.js is and the words people use.',
+    time: '10 min',
+    chapters: ['computer', 'basics', 'glossary'],
+  },
+  {
+    icon: 'book',
+    title: 'New to Node.js?',
+    text: 'Read every chapter in order and try the hands-on boxes.',
+    time: '30 min',
+    chapters: ['computer', 'basics', 'npm', 'event-loop', 'memory', 'request', 'five-whys'],
+  },
+  {
+    icon: 'sparkles',
+    title: 'Interview soon?',
+    text: 'Common questions with one-line answers, then test yourself.',
+    time: '15 min',
+    chapters: ['interview', 'quiz'],
+  },
+];
 
 export const CHAPTERS: Chapter[] = [
   {
@@ -63,6 +94,10 @@ export const CHAPTERS: Chapter[] = [
           'Laptops usually have 4–16 cores. Servers have 2 to 64 or more.',
           'Check yours: Task Manager → Performance → CPU → Cores. In Node.js: os.cpus().length',
         ],
+        tryIt: {
+          code: `node -e "console.log(require('os').cpus().length)"`,
+          output: '8          ← the number of logical cores on your machine',
+        },
       },
       {
         id: 'thread',
@@ -83,6 +118,16 @@ export const CHAPTERS: Chapter[] = [
           'Your running app\'s objects (the heap) live in RAM.',
           'Reading from disk is much slower than RAM — that is why a file read counts as I/O.',
         ],
+        tryIt: {
+          code: `node -e "console.log(process.memoryUsage())"`,
+          output: `{
+  rss: 40124416,        ← all RAM this process got from the OS (bytes)
+  heapTotal: 4911104,
+  heapUsed: 4250128,    ← RAM used by your objects
+  external: 1554048,
+  arrayBuffers: 10507
+}`,
+        },
       },
       {
         id: 'io',
@@ -142,6 +187,10 @@ export const CHAPTERS: Chapter[] = [
      │
   Windows / Linux / macOS`,
         why: 'You use one language — JavaScript — for the Angular frontend and the API backend.',
+        tryIt: {
+          code: `node -v\nnode -e "console.log('Hello from Node.js')"`,
+          output: 'v22.12.0              ← your Node.js version\nHello from Node.js    ← JavaScript ran without any browser',
+        },
       },
       {
         id: 'run',
@@ -195,6 +244,11 @@ export const CHAPTERS: Chapter[] = [
           'Your Angular app runs in the browser — not in these processes.',
         ],
         code: { file: 'server-b.js', code: "// each server gets its own Spread Pulse dashboard\napp.use(spreadPulse({ port: 4322 }));" },
+        tryIt: {
+          code: `node -e "console.log('My process ID:', process.pid)"`,
+          output: 'My process ID: 14212',
+          note: 'Run it again — you get a different number. Every run is a new process.',
+        },
       },
       {
         id: 'port',
@@ -233,6 +287,15 @@ export const CHAPTERS: Chapter[] = [
         ],
         code: { file: 'terminal', code: 'npm install spreadpulse\nadded 1 package in 2s' },
         why: '"added 1 package" means zero dependencies. Installing Express adds about 60.',
+        tryIt: {
+          code: 'mkdir demo\ncd demo\nnpm init -y\nnpm install spreadpulse',
+          output: `added 1 package in 2s
+
+demo/
+├── node_modules/spreadpulse/   ← the downloaded package
+├── package.json                ← "spreadpulse": "^0.2.0"
+└── package-lock.json           ← the exact version installed`,
+        },
       },
       {
         id: 'lock',
@@ -320,6 +383,25 @@ export const CHAPTERS: Chapter[] = [
           code: "// ❌ Blocking: every user waits while the file is read\nconst data = fs.readFileSync('big.csv');\n\n// ✅ Non-blocking: other requests run meanwhile\nconst data = await fs.promises.readFile('big.csv');",
         },
         points: ['Avoid functions ending in "Sync" inside routes.', 'Huge loops, huge JSON and sync crypto block too.'],
+        tryIt: {
+          file: 'block.js',
+          code: `const http = require('node:http');
+
+http.createServer((req, res) => {
+  if (req.url === '/slow') {
+    const end = Date.now() + 5000;
+    while (Date.now() < end) {}   // ❌ blocks for 5 seconds
+  }
+  res.end('done ' + req.url);
+}).listen(3000, () => console.log('open http://localhost:3000'));`,
+          output: `1. Run: node block.js
+2. Open http://localhost:3000/slow in one browser tab
+3. Quickly open http://localhost:3000 in another tab
+
+→ The second tab ALSO waits about 5 seconds, even though "/" does nothing.
+  One blocked request = every user waits.`,
+          note: 'Fix it: make the handler async and replace the while loop with await new Promise((r) => setTimeout(r, 5000)). Now only /slow waits.',
+        },
       },
       {
         id: 'thread-pool',
@@ -336,6 +418,27 @@ export const CHAPTERS: Chapter[] = [
           code: "app.get('/users', async (req, res) => {\n  const users = await db.query('SELECT * FROM users'); // waiter is free here\n  res.json(users);\n});",
         },
         why: 'await does the same job as a callback — it is just easier to read.',
+      },
+      {
+        id: 'order',
+        q: 'In what order does Node.js run things? (nextTick, promises, timers)',
+        a: 'First all normal (sync) code. Then process.nextTick callbacks. Then promise callbacks. Timers like setTimeout wait for the next turn of the event loop.',
+        tryIt: {
+          file: 'order.js',
+          code: `console.log('1. sync code');
+setTimeout(() => console.log('4. setTimeout'), 0);
+Promise.resolve().then(() => console.log('3. promise'));
+process.nextTick(() => console.log('2. nextTick'));
+console.log('1. sync code again');`,
+          output: `1. sync code
+1. sync code again
+2. nextTick
+3. promise
+4. setTimeout`,
+          note: 'setTimeout(…, 0) never runs "now". 0 means "when the loop next reaches the timers step".',
+        },
+        points: ['nextTick and promise callbacks are "microtasks": they run right after the current code, before the loop moves on.', 'setImmediate runs in the check step — after an I/O callback it always runs before setTimeout(0).'],
+        why: 'A favourite interview question — and the reason a long chain of promises can also delay timers.',
       },
       {
         id: 'what-blocks',
@@ -460,6 +563,145 @@ export const CHAPTERS: Chapter[] = [
         fix: 'Paginate (LIMIT / OFFSET), stream the response, or move the work to a worker thread.',
         see: { text: 'Try "Block the event loop" in the demo', tab: 'loop' },
       },
+    ],
+  },
+  {
+    id: 'interview',
+    title: 'Interview questions',
+    icon: 'sparkles',
+    intro: 'The Node.js questions interviewers ask most — a short explanation, then the one line to say.',
+    lessons: [
+      {
+        id: 'iq-what',
+        q: 'What is Node.js?',
+        a: 'A runtime that runs JavaScript on the server, using the V8 engine and an event loop for non-blocking I/O.',
+        say: 'Node.js is a JavaScript runtime built on Chrome\'s V8 engine. It uses an event-driven, non-blocking I/O model, so one process can handle many connections.',
+      },
+      {
+        id: 'iq-single',
+        q: 'Is Node.js single-threaded?',
+        a: 'Your JavaScript is. Node.js itself is not.',
+        say: 'My JavaScript runs on one main thread, but Node uses more threads underneath — libuv\'s thread pool for files, crypto and DNS, and V8 threads for garbage collection.',
+      },
+      {
+        id: 'iq-loop',
+        q: 'Explain the event loop.',
+        a: 'It runs callbacks in phases, again and again: timers → pending callbacks → poll (I/O) → check (setImmediate) → close callbacks.',
+        say: 'The event loop lets one thread do non-blocking I/O: slow work is handed to the OS or libuv, and when it finishes, its callback is queued and run in the right phase.',
+        see: { text: 'See the event loop live', tab: 'loop' },
+      },
+      {
+        id: 'iq-order',
+        q: 'process.nextTick vs setImmediate vs setTimeout(0)?',
+        a: 'nextTick runs right after the current code, even before promises. setTimeout(0) runs in the timers phase. setImmediate runs in the check phase, after I/O.',
+        say: 'nextTick first, then promise microtasks, then timers and setImmediate in their event loop phases. Inside an I/O callback, setImmediate always beats setTimeout(0).',
+      },
+      {
+        id: 'iq-micro',
+        q: 'Microtasks vs macrotasks?',
+        a: 'Microtasks: promise callbacks, queueMicrotask (and Node\'s nextTick queue). Macrotasks: timers, I/O callbacks, setImmediate.',
+        say: 'All microtasks run immediately after the current callback finishes, before the event loop moves to the next macrotask.',
+      },
+      {
+        id: 'iq-libuv',
+        q: 'What is libuv?',
+        a: 'The C library under Node.js that provides the event loop, async I/O and the thread pool.',
+        say: 'libuv gives Node its event loop and async I/O on every operating system, plus a default pool of 4 threads for work the OS can\'t do asynchronously.',
+      },
+      {
+        id: 'iq-blocking',
+        q: 'Blocking vs non-blocking code?',
+        a: 'Blocking code holds the main thread until it finishes. Non-blocking code starts the work and gives the thread back.',
+        say: 'Blocking calls like fs.readFileSync stop every other request; in servers I use the async versions so the event loop stays free.',
+      },
+      {
+        id: 'iq-scale',
+        q: 'How do you scale a Node.js app?',
+        a: 'Use every core, then add more machines.',
+        say: 'Run one process per CPU core with the cluster module or PM2, put a load balancer in front, keep state in Redis or a database, and move CPU-heavy work to worker threads or a queue.',
+      },
+      {
+        id: 'iq-workers',
+        q: 'cluster vs worker_threads vs child_process?',
+        a: 'cluster: many copies of your server sharing one port. worker_threads: extra threads in the same process for CPU work. child_process: run another program or script.',
+        say: 'cluster to scale HTTP across cores, worker_threads for CPU-heavy JavaScript, child_process to run external commands.',
+      },
+      {
+        id: 'iq-streams',
+        q: 'What are streams?',
+        a: 'A way to handle data piece by piece instead of loading it all into memory.',
+        code: { file: 'download.js', code: "// send a 2 GB file without loading it into RAM\nfs.createReadStream('big.zip').pipe(res);" },
+        say: 'Streams process data in chunks — readable, writable, duplex and transform — so big files and responses use little memory.',
+      },
+      {
+        id: 'iq-buffer',
+        q: 'What is a Buffer?',
+        a: 'Raw binary data (bytes) in memory — used for files, images and network packets.',
+        say: 'A Buffer is a fixed-size chunk of raw bytes, stored outside the normal V8 heap, used whenever Node deals with binary data.',
+      },
+      {
+        id: 'iq-emitter',
+        q: 'What is EventEmitter?',
+        a: 'The pattern behind most Node.js APIs: an object emits named events, and listeners react.',
+        code: { file: 'events.js', code: "const { EventEmitter } = require('node:events');\nconst orders = new EventEmitter();\norders.on('placed', (id) => console.log('send email for', id));\norders.emit('placed', 42);" },
+        say: 'EventEmitter lets objects publish named events with emit() and subscribe with on() or once() — servers, streams and sockets all use it.',
+      },
+      {
+        id: 'iq-errors',
+        q: 'How do you handle errors in async code?',
+        a: 'Catch them where they happen, and keep a safety net for the rest.',
+        say: 'try/catch around await, .catch() on promises, an error-handling middleware in Express, and process.on("unhandledRejection") to log anything I missed — never swallow errors silently.',
+      },
+      {
+        id: 'iq-modules',
+        q: 'CommonJS vs ES modules?',
+        a: 'CommonJS: require / module.exports. ES modules: import / export, the JavaScript standard.',
+        say: 'CommonJS loads modules synchronously with require; ES modules use static import/export and are the standard — enabled with .mjs files or "type": "module" in package.json.',
+      },
+      {
+        id: 'iq-middleware',
+        q: 'What is middleware in Express?',
+        a: 'A function (req, res, next) that runs, in order, before your route.',
+        say: 'Middleware runs in the order it is added — for logging, auth, body parsing, CORS — and calls next() to pass the request on, or sends a response to stop it.',
+      },
+      {
+        id: 'iq-leak',
+        q: 'How do you find a memory leak?',
+        a: 'Watch the heap over time, then compare snapshots.',
+        say: 'If heapUsed only goes up and never drops after garbage collection, I take two heap snapshots a few minutes apart and compare which objects keep growing.',
+        see: { text: 'See a leak in the demo', tab: 'loop' },
+      },
+      {
+        id: 'iq-blocked',
+        q: 'How do you know the event loop is blocked?',
+        a: 'Measure how late the loop is.',
+        say: 'I measure event loop delay with perf_hooks.monitorEventLoopDelay — a tool like Spread Pulse shows it live and names the slow route.',
+      },
+      {
+        id: 'iq-npm-ci',
+        q: 'npm install vs npm ci?',
+        a: 'npm install may update the lock file. npm ci installs exactly what the lock file says.',
+        say: 'npm ci deletes node_modules, installs the exact versions from package-lock.json and fails if they don\'t match package.json — so I use it in CI and production builds.',
+      },
+    ],
+  },
+  {
+    id: 'quiz',
+    title: 'Test yourself',
+    icon: 'circle-check',
+    intro: 'Answer in your head, then tap to check.',
+    lessons: [],
+    quiz: [
+      { q: 'You run two Node.js servers on one PC. Server A is blocked. Does server B freeze too?', a: 'No. They are two processes with two separate event loops.' },
+      { q: 'Does "await db.query()" block other requests?', a: 'No. It pauses only that function; the event loop serves others.' },
+      { q: 'Which runs first: a promise .then() or setTimeout(…, 0)?', a: 'The promise. Microtasks run before the loop reaches the timers step.' },
+      { q: 'Which runs first: process.nextTick or a promise .then()?', a: 'process.nextTick.' },
+      { q: 'Why is fs.readFileSync bad inside a route?', a: 'It blocks the only JavaScript thread, so every request waits until the file is read.' },
+      { q: 'Where do your objects and arrays live?', a: 'In the heap, in RAM. Garbage collection frees the ones nobody uses.' },
+      { q: 'Memory goes up and up and never comes down. What is it probably?', a: 'A memory leak — something keeps references forever, like a cache with no limit.' },
+      { q: 'Your server has 8 cores. How do you use all of them?', a: 'Run 8 processes (cluster or PM2 -i max), or use worker threads for CPU-heavy work.' },
+      { q: 'What is inside node_modules/.bin?', a: 'The command-line tools of your packages, like ng, tsc or spreadpulse.' },
+      { q: 'Which file makes every computer install the exact same versions?', a: 'package-lock.json.' },
     ],
   },
   {

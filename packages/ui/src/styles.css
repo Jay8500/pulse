@@ -28,6 +28,8 @@ body { margin: 0; background: #fff; color: var(--color-ink); font-family: var(--
 h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
 section[id] { scroll-margin-top: 80px; }
 :focus-visible { outline: 3px solid rgb(20 184 166 / 0.5); outline-offset: 2px; }
+/* Show code exactly as typed: no "=>" → "⇒" ligatures (they confuse beginners copying by hand). */
+pre, code, kbd { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt' 0; }
 
 @layer components {
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1.25rem; border-radius: 9999px; font-weight: 600; font-size: 0.9rem; transition: transform 0.2s, background 0.2s, box-shadow 0.2s; cursor: pointer; }

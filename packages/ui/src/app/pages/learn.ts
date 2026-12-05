@@ -4,7 +4,7 @@ import { CodeBlock } from '../shared/code-block';
 import { EventLoopViz } from '../shared/event-loop-viz';
 import { Icon } from '../shared/icon';
 import { SiteFooter, SiteHeader } from '../shared/site-chrome';
-import { CHAPTERS, LESSON_COUNT, TERM_COUNT } from './learn-content';
+import { CHAPTERS, LESSON_COUNT, PATHS, TERM_COUNT } from './learn-content';
 
 /** pulse.spreadapps.in/learn — Node.js from zero, in simple English. */
 @Component({
@@ -19,9 +19,29 @@ import { CHAPTERS, LESSON_COUNT, TERM_COUNT } from './learn-content';
         <div class="mx-auto max-w-6xl px-4 py-12 md:py-16">
           <p class="eyebrow">Learn Node.js</p>
           <h1 class="mt-2 max-w-3xl text-4xl leading-tight font-extrabold sm:text-5xl">Node.js from zero — <span class="text-brand">in simple English.</span></h1>
-          <p class="mt-4 max-w-2xl text-muted sm:text-lg">{{ lessonCount }} short answers to the questions every developer asks — what a CPU core is, what V8 does, what npm install really does,
-            what the event loop is and why APIs get slow — plus a {{ termCount }}-word glossary. About 25 minutes from start to end.</p>
-          <div class="mt-6 flex flex-wrap gap-2">
+          <p class="mt-4 max-w-2xl text-muted sm:text-lg">For everyone — developers, testers, managers and students. {{ lessonCount }} short answers with things to try yourself,
+            interview questions, a quiz and a {{ termCount }}-word glossary. No experience needed.</p>
+
+          <p class="mt-8 text-sm font-bold">Start here — pick your path:</p>
+          <div class="mt-3 grid gap-3 md:grid-cols-3">
+            @for (p of paths; track p.title) {
+              <div class="card flex flex-col p-5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="flex items-center gap-2 font-bold"><svg [lucideIcon]="p.icon" [size]="18" class="text-brand" />{{ p.title }}</span>
+                  <span class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-bold text-brand">{{ p.time }}</span>
+                </div>
+                <p class="mt-1 text-sm text-muted">{{ p.text }}</p>
+                <div class="mt-3 flex flex-wrap gap-1.5">
+                  @for (id of p.chapters; track id) {
+                    <a [routerLink]="[]" [fragment]="id" class="rounded-full border border-line px-2 py-0.5 text-xs font-semibold hover:border-brand-3 hover:text-brand">{{ chapterNumber(id) }}. {{ chapterTitle(id) }}</a>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+
+          <p class="mt-8 text-sm font-bold">All chapters:</p>
+          <div class="mt-3 flex flex-wrap gap-2">
             @for (c of chapters; track c.id; let i = $index) {
               <a [routerLink]="[]" [fragment]="c.id" class="chip hover:border-brand-3 hover:text-brand"><span class="text-brand">{{ i + 1 }}.</span> {{ c.title }}</a>
             }
@@ -55,6 +75,22 @@ import { CHAPTERS, LESSON_COUNT, TERM_COUNT } from './learn-content';
               </div>
               <p class="mt-2 text-muted">{{ c.intro }}</p>
 
+              @if (c.quiz) {
+                <ol class="mt-6 space-y-3">
+                  @for (item of c.quiz; track item.q; let qi = $index) {
+                    <li>
+                      <details class="card group p-5">
+                        <summary class="flex cursor-pointer list-none items-start gap-3 font-semibold">
+                          <span class="grid size-7 shrink-0 place-items-center rounded-full bg-brand-50 text-sm font-bold text-brand">{{ qi + 1 }}</span>
+                          <span class="flex-1">{{ item.q }}</span>
+                          <span class="shrink-0 text-xs font-bold text-brand group-open:hidden">Show answer</span>
+                        </summary>
+                        <p class="mt-3 ml-10 flex gap-2 text-sm text-slate-700"><svg lucideIcon="circle-check" [size]="18" class="shrink-0 text-good" />{{ item.a }}</p>
+                      </details>
+                    </li>
+                  }
+                </ol>
+              }
               @if (c.terms) {
                 <dl class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                   @for (t of c.terms; track t.term) {
@@ -98,6 +134,21 @@ import { CHAPTERS, LESSON_COUNT, TERM_COUNT } from './learn-content';
                     @if (l.code) {
                       <np-code class="mt-4" [file]="l.code.file" [code]="l.code.code" />
                     }
+                    @if (l.tryIt; as t) {
+                      <div class="mt-4 rounded-2xl border border-brand-100 bg-brand-50/50 p-4">
+                        <p class="flex items-center gap-2 text-sm font-bold text-brand"><svg lucideIcon="terminal" [size]="16" /> Try it yourself</p>
+                        <np-code class="mt-2" [file]="t.file ?? 'terminal'" [code]="t.code" />
+                        <p class="mt-3 text-xs font-bold text-muted">YOU WILL SEE</p>
+                        <pre class="mt-1 overflow-x-auto rounded-xl border border-line bg-white p-3 font-mono text-[12.5px] leading-relaxed text-ink">{{ t.output }}</pre>
+                        @if (t.note) { <p class="mt-2 text-sm text-slate-700">{{ t.note }}</p> }
+                      </div>
+                    }
+                    @if (l.say) {
+                      <div class="mt-4 rounded-2xl border-l-4 border-brand bg-slate-50 px-4 py-3">
+                        <p class="text-xs font-bold tracking-wide text-brand">IN THE INTERVIEW, SAY:</p>
+                        <p class="mt-1 text-[15px] leading-relaxed text-ink">“{{ l.say }}”</p>
+                      </div>
+                    }
                     @if (l.fix) {
                       <p class="mt-3 flex gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm"><svg lucideIcon="circle-check" [size]="18" class="mt-0.5 shrink-0 text-good" /><span><b>Fix:</b> {{ l.fix }}</span></p>
                     }
@@ -134,6 +185,15 @@ export class Learn {
   protected readonly chapters = CHAPTERS;
   protected readonly lessonCount = LESSON_COUNT;
   protected readonly termCount = TERM_COUNT;
+  protected readonly paths = PATHS;
+
+  protected chapterTitle(id: string): string {
+    return CHAPTERS.find((c) => c.id === id)?.title ?? id;
+  }
+
+  protected chapterNumber(id: string): number {
+    return CHAPTERS.findIndex((c) => c.id === id) + 1;
+  }
 
   constructor() {
     // Opening /learn#event-loop directly: the lessons render after the router tries to scroll, so scroll once they exist.
