@@ -5,7 +5,9 @@ Brand in visible text is always "Spread Apps" (two words); `spreadapps` only in 
 
 ## Layout (npm workspaces)
 - `packages/agent/` — the published npm package. TypeScript → dual ESM (`dist/esm`) + CJS (`dist/cjs`).
-- `packages/ui/` — Angular 22 + Tailwind v4 PWA: `/` docs portal (Netlify), `/dashboard` (served by the agent on :4321). *(Phase 3)*
+- `packages/ui/` — Angular 22 + Tailwind v4 PWA: `/` docs portal (Netlify), `/dashboard` (served by the agent on :4321).
+  Imports agent types + advice texts via the `@agent/*` path (no Node APIs allowed in those files). System fonts only,
+  no external requests (the dashboard must work air-gapped). `SITE.onNpm` in `shared/site.ts` controls "publishing soon" notes.
 - `packages/demo-server/` — Express 5 app that simulates lag, leaks, slow SQL, auth bursts (`npm run demo`, `npm run traffic`).
 - `docs/ROADMAP.md` — the ONE pending list. Update it when a phase finishes.
 
@@ -29,7 +31,8 @@ Brand in visible text is always "Spread Apps" (two words); `spreadapps` only in 
    the host app (`unref`, EADDRINUSE → log once).
 
 ## Commands
-- `npm install` (root) · `npm run build` · `npm run typecheck` · `npm test`
+- `npm install` (root) · `npm run build` (agent + UI + copy) · `npm run typecheck` · `npm test` · `npm run demo` · `npm run pack:check`
+- Deploy: Netlify site `spreadapps-pulse` → https://pulse.spreadapps.in (built from netlify.toml)
 - Agent only: `npm run build -w @spreadapps/node-pulse`, `npm test -w @spreadapps/node-pulse`
 
 ## Conventions

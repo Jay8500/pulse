@@ -11,7 +11,7 @@
 - [x] Advisor: lag / memory growth / slow TTFB (DB vs Node) / slow query → cause + code fix
 - [x] node:test suite for ESM + CJS
 
-## Phase 2 — Local server + security ✅ (in review)
+## Phase 2 — Local server + security ✅
 - [x] HTTP server on 127.0.0.1:4321: `/sse` (Last-Event-ID resume), `/api/snapshot`, `/api/health`, static `dist/ui`
 - [x] Token (`secret`) via Bearer / `?token=` → HMAC HttpOnly cookie, timing-safe compare, 10 wrong tokens/min limit
 - [x] `allowIps` with IPv4 CIDR; remote access refuses to start without a secret; DNS-rebinding Host guard
@@ -27,12 +27,25 @@
   Future: per-worker port or primary aggregation.
 - Pool clients connected before `trackPg(pool)` aren't patched — call it right after `new Pool()`.
 
-## Phase 3 — UI (Angular 22 + Tailwind v4 PWA)
-- [ ] `/` docs portal (engine.spreadapps.in style), install steps, compatibility, sandbox preview
-- [ ] `/dashboard` 4 tabs, live SSE, sandbox (fake data) mode, offline PWA
-- [ ] Build with `inlineCritical: false` — the agent's CSP (`script-src 'self'`) blocks Angular's inline `onload` CSS trick
+## Phase 3 — UI (Angular 22 + Tailwind v4 PWA) ✅
+- [x] `/` docs portal (engine.spreadapps.in style, plain English), install tabs, compatibility, privacy, options, FAQ
+- [x] Node Pulse logo (heartbeat line into the Spread Apps node + heart), favicon, PWA icons (sharp-rendered)
+- [x] `/dashboard` 4 tabs: Overview & TTFB split · Event loop & memory · Slow routes & queries · Security & traffic
+- [x] Live mode (SSE + `/api/stats` every 5 s, batched updates every 500 ms) and in-browser sandbox with 5 scenarios
+- [x] Sandbox alert texts imported from the agent's own advisor files (single source of truth)
+- [x] Hand-built SVG charts (line + crosshair tooltip, stacked Node/DB bars), validated 2-colour series pair
+- [x] PWA (ngsw), system fonts only (works offline / air-gapped), `inlineCritical: false` for the agent CSP
+- [x] Agent: `/api/stats`, `/` → `/dashboard` when UI bundled
 
 ## Phase 4 — Build + ship
-- [ ] `npm run build` compiles UI into `packages/agent/dist/ui`
-- [ ] `npm pack` check (files, size, no deps), publish under the `@spreadapps` npm org
-- [ ] netlify.toml + GitHub Actions CI, Netlify site (badge off), DNS pulse.spreadapps.in
+- [x] `npm run build` = agent → UI → copy into `packages/agent/dist/ui` (agent clean keeps `dist/ui`)
+- [x] `npm pack --dry-run`: 282 kB packed, dashboard included, zero dependencies
+- [x] netlify.toml (SPA redirect, CSP, caching) + GitHub Actions CI (Node 18/20/22/24 + build + pack check)
+- [x] Netlify site + pulse.spreadapps.in (badge off)
+- [ ] **Owner:** link the GitHub repo in Netlify (Site configuration → Build & deploy → Link repository) for auto-deploy on push
+- [ ] **Owner:** `npm login`, create npm org `spreadapps`, then `npm publish -w @spreadapps/node-pulse --access public`
+- [ ] After publish: set `SITE.onNpm = true` in `packages/ui/src/app/shared/site.ts` (removes "publishing soon" notes)
+- [ ] Later: npm trusted publishing from CI on version tags; add Pulse to spreadapps.in portfolio
+
+## Later ideas
+- Fastify / Koa adapters · cluster-wide view · dark mode · export a report (PDF) · mysql2 / mongodb one-line hooks

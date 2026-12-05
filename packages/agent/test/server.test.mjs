@@ -11,7 +11,11 @@ import { safeJoin } from '../dist/esm/static.js';
 
 const SECRET = 'test-secret-0123456789';
 const BEARER = { authorization: `Bearer ${SECRET}` };
-const pulse = nodePulse({ port: 0, secret: SECRET, silent: true, sampleIntervalMs: 60_000, slowRequestMs: 10_000 });
+// uiDir points nowhere so these tests always exercise the built-in fallback page, built UI or not.
+const pulse = nodePulse({
+  port: 0, secret: SECRET, silent: true, sampleIntervalMs: 60_000, slowRequestMs: 10_000,
+  uiDir: join(tmpdir(), 'node-pulse-no-ui-here'),
+});
 const info = await dashboardReady();
 const dash = `http://127.0.0.1:${info.port}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -98,6 +102,18 @@ test('?token= signs in with an HttpOnly cookie and strips the token from the URL
   assert.equal(page.status, 200);
   assert.match(page.headers.get('content-security-policy'), /script-src 'nonce-/);
   assert.match(await page.text(), /Node Pulse/);
+});
+
+test('/api/stats returns aggregates only (no event log)', async () => {
+  await fetch(`${appUrl}/stats-check/5`);
+  await sleep(20);
+  const res = await fetch(`${dash}/api/stats`, { headers: BEARER });
+  assert.equal(res.status, 200);
+  const stats = await res.json();
+  assert.ok(Array.isArray(stats.routes) && stats.routes.some((r) => r.route === '/stats-check/:id'));
+  assert.ok(Array.isArray(stats.security.checks));
+  assert.equal(stats.events, undefined);
+  assert.equal(typeof stats.process.uptimeS, 'number');
 });
 
 test('non-GET methods are rejected', async () => {

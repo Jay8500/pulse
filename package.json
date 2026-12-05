@@ -9,12 +9,16 @@
     "node": ">=18.0.0"
   },
   "scripts": {
-    "build": "npm run build -w @spreadapps/node-pulse",
+    "build": "npm run build:agent && npm run build:ui && node scripts/copy-ui.mjs",
+    "build:agent": "npm run build -w @spreadapps/node-pulse",
+    "build:ui": "npm run build -w @spreadapps/node-pulse-ui",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm test --workspaces --if-present",
+    "test": "npm test -w @spreadapps/node-pulse",
     "demo": "npm run build && npm start -w @spreadapps/node-pulse-demo",
     "demo:secure": "npm run build && npm run secure -w @spreadapps/node-pulse-demo",
-    "traffic": "npm run traffic -w @spreadapps/node-pulse-demo"
+    "traffic": "npm run traffic -w @spreadapps/node-pulse-demo",
+    "dev:ui": "npm start -w @spreadapps/node-pulse-ui",
+    "pack:check": "npm run build && npm pack -w @spreadapps/node-pulse --dry-run"
   },
   "devDependencies": {
     "typescript": "~6.0.2"

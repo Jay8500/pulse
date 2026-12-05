@@ -87,9 +87,23 @@ function createPulseServer(collector: Collector, opts: ResolvedOptions, port: nu
     }
     if (path === '/api/health') return sendJson(res, 200, { ok: true, version: VERSION, clients: hub.size });
     if (path === '/api/snapshot') return sendJson(res, 200, collector.snapshot());
+    if (path === '/api/stats') {
+      // Aggregates only (no event log) — the dashboard polls this every few seconds.
+      return sendJson(res, 200, {
+        version: VERSION,
+        routes: collector.routeStats(),
+        queries: collector.queryStats(),
+        security: collector.auditor.report(),
+        process: { pid: process.pid, node: process.version, uptimeS: Math.round(process.uptime()) },
+      });
+    }
     if (path.startsWith('/api/')) return sendJson(res, 404, { error: 'Not found' });
 
-    if (hasUi) return serveStatic(req, res, uiDir, path);
+    if (hasUi) {
+      // On the agent the dashboard IS the app — the docs landing page lives on pulse.spreadapps.in.
+      if (path === '/') return sendText(res, 302, 'Dashboard', { Location: '/dashboard' + url.search });
+      return serveStatic(req, res, uiDir, path);
+    }
     if (path === '/' || path === '/dashboard') {
       const nonce = randomBytes(16).toString('base64');
       res.writeHead(200, {
