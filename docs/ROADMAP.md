@@ -43,8 +43,10 @@
 - [x] netlify.toml (SPA redirect, CSP, caching) + GitHub Actions CI (Node 18/20/22/24 + build + pack check)
 - [x] Netlify site + pulse.spreadapps.in (badge off)
 - [ ] **Owner:** link the GitHub repo in Netlify (Site configuration → Build & deploy → Link repository) for auto-deploy on push
-- [ ] **Owner:** `npm login`, create npm org `spreadapps`, then `npm publish -w @spreadapps/node-pulse --access public`
-- [ ] After publish: set `SITE.onNpm = true` in `packages/ui/src/app/shared/site.ts` (removes "publishing soon" notes)
+- [x] Published `@spreadapps/node-pulse@0.1.0` to npm (2026-12-05, by owner with 2FA)
+- [x] `SITE.onNpm = true` — "publishing soon" notes removed, site redeployed
+- Next release: bump `version` in packages/agent/package.json **and** `src/version.ts` (a test checks they match),
+  `npm run pack:check`, then `npm publish -w @spreadapps/node-pulse --access public`
 - [ ] Later: npm trusted publishing from CI on version tags; add Pulse to spreadapps.in portfolio
 
 ## Later ideas

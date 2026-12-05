@@ -1,6 +1,6 @@
 /** Single place for links and release state. Flip `onNpm` to true right after `npm publish`. */
 export const SITE = {
-  onNpm: false,
+  onNpm: true,
   version: '0.1.0',
   pkg: '@spreadapps/node-pulse',
   github: 'https://github.com/Jay8500/pulse',
