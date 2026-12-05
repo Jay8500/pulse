@@ -33,7 +33,7 @@ npm run dev:ui        # Angular dev server, proxies /api and /sse to :4321
 npm run pack:check    # what would be published to npm
 ```
 
-Pushing to `main` runs CI: tests on Node 18/20/22/24 → full build + `npm pack` check → deploy to
-`pulse.spreadapps.in` (Netlify, using the `NETLIFY_AUTH_TOKEN` repo secret and [`netlify.toml`](netlify.toml)).
+Pushing to `main` runs CI (tests on Node 18/20/22/24, full build, `npm pack` check), and Netlify — linked to this
+repo — rebuilds `pulse.spreadapps.in` from [`netlify.toml`](netlify.toml).
 
 MIT © Spread Apps

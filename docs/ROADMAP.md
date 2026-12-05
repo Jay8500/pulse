@@ -42,8 +42,7 @@
 - [x] `npm pack --dry-run`: 282 kB packed, dashboard included, zero dependencies
 - [x] netlify.toml (SPA redirect, CSP, caching) + GitHub Actions CI (Node 18/20/22/24 + build + pack check)
 - [x] Netlify site + pulse.spreadapps.in (badge off)
-- [x] Auto-deploy via GitHub Actions (deploy job after tests + build on push to main)
-- [ ] **Owner:** add repo secret `NETLIFY_AUTH_TOKEN` (Netlify personal access token) — until then the deploy step is skipped with a warning
+- [x] Auto-deploy: Netlify site linked to Jay8500/pulse (GitHub app, branch main) — like the other Spread Apps sites
 - [x] Published `@spreadapps/node-pulse@0.1.0` to npm (2026-12-05, by owner with 2FA)
 - [x] `SITE.onNpm = true` — "publishing soon" notes removed, site redeployed
 - Next release: bump `version` in packages/agent/package.json **and** `src/version.ts` (a test checks they match),
