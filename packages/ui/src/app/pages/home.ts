@@ -2,29 +2,17 @@ import { Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CodeBlock } from '../shared/code-block';
 import { GithubIcon, Icon } from '../shared/icon';
-import { PulseLogo, PulseMark } from '../shared/logo';
+import { SiteFooter, SiteHeader } from '../shared/site-chrome';
+import { PulseMark } from '../shared/logo';
 import { SITE } from '../shared/site';
 import { CODE, EXAMPLE_ALERT, FAQ, FEATURES, PRIVACY, STEPS, STEPS_CLI } from './content';
 
 /** pulse.spreadapps.in — short, simple: what it is, 3 steps, what it finds, install, privacy, FAQ. */
 @Component({
   selector: 'np-home',
-  imports: [RouterLink, Icon, GithubIcon, PulseLogo, PulseMark, CodeBlock],
+  imports: [RouterLink, Icon, GithubIcon, PulseMark, CodeBlock, SiteHeader, SiteFooter],
   template: `
-    <header class="sticky top-0 z-30 border-b border-line/70 bg-white/85 backdrop-blur">
-      <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-        <a href="#top" aria-label="Spread Pulse home"><np-logo [size]="30" /></a>
-        <div class="hidden items-center gap-6 text-sm font-semibold text-muted md:flex">
-          <a href="#how" class="hover:text-brand">How to use</a>
-          <a href="#features" class="hover:text-brand">Features</a>
-          <a href="#install" class="hover:text-brand">Install</a>
-          <a href="#faq" class="hover:text-brand">FAQ</a>
-          @if (site.onNpm) { <a [href]="site.npm" target="_blank" rel="noopener" class="hover:text-brand">npm</a> }
-          <a [href]="site.github" target="_blank" rel="noopener" class="hover:text-brand" aria-label="GitHub"><np-github [size]="18" /></a>
-        </div>
-        <a routerLink="/dashboard" class="btn btn-primary min-h-10 px-4 text-sm">Live demo</a>
-      </nav>
-    </header>
+    <np-site-header />
 
     <main id="top">
       <!-- Hero -->
@@ -34,7 +22,7 @@ import { CODE, EXAMPLE_ALERT, FAQ, FEATURES, PRIVACY, STEPS, STEPS_CLI } from '.
           <div>
             <p class="inline-flex items-center gap-2 rounded-full border border-brand-100 bg-brand-50 px-3 py-1 text-xs font-bold text-brand">
               <span class="relative flex size-2"><span class="absolute inline-flex size-full animate-ping rounded-full bg-brand-2 opacity-70"></span><span class="relative inline-flex size-2 rounded-full bg-brand"></span></span>
-              @if (site.onNpm) { v{{ site.version }} on npm · } Free &amp; open source · Made with <span class="text-rose-500">❤️</span> for India
+              @if (site.onNpm) { v{{ site.version }} on npm · } Free &amp; open source<span class="hidden sm:inline">&nbsp;· Made with <span class="text-rose-500">❤️</span> for India</span>
             </p>
             <h1 class="mt-5 text-4xl leading-[1.08] font-extrabold sm:text-5xl md:text-[3.3rem]">
               Find out why your <span class="bg-gradient-to-r from-brand to-brand-3 bg-clip-text text-transparent">Node.js API is slow.</span>
@@ -168,7 +156,7 @@ import { CODE, EXAMPLE_ALERT, FAQ, FEATURES, PRIVACY, STEPS, STEPS_CLI } from '.
       <!-- Privacy -->
       <section class="mx-auto max-w-6xl px-4 pt-16">
         <div class="rounded-[2rem] bg-[#0b1220] p-6 text-white sm:p-10">
-          <p class="eyebrow !text-brand-3">Safe &amp; private</p>
+          <p class="eyebrow text-brand-3!">Safe &amp; private</p>
           <h2 class="mt-2 text-3xl font-extrabold sm:text-4xl">Your data stays on your server</h2>
           <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @for (p of privacy; track p.title) {
@@ -183,6 +171,19 @@ import { CODE, EXAMPLE_ALERT, FAQ, FEATURES, PRIVACY, STEPS, STEPS_CLI } from '.
       </section>
 
       <!-- FAQ -->
+      <!-- Learn teaser -->
+      <section class="mx-auto max-w-6xl px-4 pt-16">
+        <a routerLink="/learn" class="card group flex flex-col items-start gap-4 p-6 transition hover:border-brand-3 hover:shadow-lg sm:flex-row sm:items-center sm:p-8">
+          <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand"><svg lucideIcon="book" [size]="28" /></span>
+          <span class="flex-1">
+            <span class="eyebrow">New to Node.js?</span>
+            <span class="mt-1 block text-2xl font-extrabold">Learn how Node.js really works — in simple English</span>
+            <span class="mt-1 block text-muted">What a process is, what npm install does, what's inside node_modules, the event loop, blocking I/O, memory leaks and the "5 whys". About 20 minutes.</span>
+          </span>
+          <span class="btn btn-primary shrink-0">Start learning <svg lucideIcon="arrow-right" [size]="16" /></span>
+        </a>
+      </section>
+
       <section id="faq" class="mx-auto max-w-3xl px-4 pt-16">
         <h2 class="text-center text-3xl font-extrabold sm:text-4xl">Questions</h2>
         <div class="mt-8 space-y-3">
@@ -210,18 +211,7 @@ import { CODE, EXAMPLE_ALERT, FAQ, FEATURES, PRIVACY, STEPS, STEPS_CLI } from '.
       </section>
     </main>
 
-    <footer class="border-t border-line">
-      <div class="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 py-8 text-center text-sm text-muted sm:flex-row sm:justify-between sm:text-left">
-        <np-logo [size]="26" />
-        <p>A <a [href]="site.spreadApps" class="font-semibold text-ink hover:text-brand">Spread Apps™</a> product · Made with <span class="text-rose-500">❤️</span> for India · © {{ year }}</p>
-        <div class="flex gap-4">
-          @if (site.onNpm) { <a [href]="site.npm" target="_blank" rel="noopener" class="font-semibold hover:text-brand">npm</a> }
-          <a [href]="site.github" target="_blank" rel="noopener" class="font-semibold hover:text-brand">GitHub</a>
-          <a [href]="site.engine" class="font-semibold hover:text-brand">Spread Engine</a>
-          <a [href]="site.tools" class="font-semibold hover:text-brand">Free tools</a>
-        </div>
-      </div>
-    </footer>
+    <np-site-footer />
   `,
 })
 export class Home {

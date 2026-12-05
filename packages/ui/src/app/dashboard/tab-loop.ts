@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { EventLoopViz } from '../shared/event-loop-viz';
 import { gauge, timeChart } from './chart-options';
 import { Chart, DB, NODE, PALETTE } from './charts';
 import { mb, ms, pct } from './format';
@@ -9,7 +10,7 @@ const LOOP_KINDS = new Set(['event-loop-lag', 'memory-growth']);
 
 @Component({
   selector: 'np-tab-loop',
-  imports: [Kpi, Chart, AlertCard],
+  imports: [Kpi, Chart, AlertCard, EventLoopViz],
   template: `
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <np-kpi label="Event loop delay (p99)" icon="gauge" [value]="ms(last()?.loop?.lagP99Ms)" hint="0 ms = nothing is blocking" [tone]="lagTone()" />
@@ -17,6 +18,12 @@ const LOOP_KINDS = new Set(['event-loop-lag', 'memory-growth']);
       <np-kpi label="Heap used" icon="memory" [value]="mb(last()?.memory?.heapUsedMb)" [hint]="growthHint()" [tone]="growthTone()" />
       <np-kpi label="CPU" icon="activity" [value]="pct(last()?.cpuPercent)" hint="Of one core" />
     </div>
+
+    <section class="card mt-4 p-4 sm:p-5">
+      <h2 class="text-lg font-bold">Your event loop right now</h2>
+      <p class="text-sm text-muted">The dot is your server's one JavaScript thread going round the loop. If it stops and turns red, your code is blocking everyone.</p>
+      <np-event-loop class="mt-3" mode="live" [lagMs]="last()?.loop?.lagP99Ms ?? 0" [busy]="last()?.loop?.utilization ?? 0" [active]="last()?.activeRequests ?? 0" />
+    </section>
 
     <section class="card mt-4 p-4 sm:p-5">
       <div class="grid items-center gap-4 lg:grid-cols-[1fr_15rem]">

@@ -106,6 +106,10 @@ export const FAQ = [
     q: 'Can I use it in production?',
     a: 'Yes. The dashboard opens only on the server itself. To open it from another computer, set a password: spreadPulse({ secret: "your-long-secret" }).',
   },
+  {
+    q: 'I run two Node.js servers on one machine. Does one block the other?',
+    a: 'No. Each server is its own process with its own event loop. Give the second one its own dashboard port: spreadPulse({ port: 4322 }).',
+  },
   { q: 'Can I change the limits?', a: 'Yes. Example: spreadPulse({ slowRequestMs: 300 }). All options are listed on the npm page.' },
   { q: 'Is it free?', a: 'Yes. Free and open source (MIT licence).' },
 ];

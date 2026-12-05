@@ -61,5 +61,11 @@
 - [x] Site switched to spreadpulse (onNpm + cliReady)
 - [ ] **Owner:** `npm deprecate @spreadapps/node-pulse "Renamed to spreadpulse - use: npx spreadpulse init"`
 
+## v0.2.1 — Learn page + live event loop picture
+- [x] /learn: Node.js from zero in simple English — 6 chapters, 26 short Q&As (process, port, npm install, node_modules, event loop, blocking I/O, thread pool, memory, middleware, TTFB, 5 whys)
+- [x] Animated event loop (shared): live on the dashboard (spins / slows / stops red when blocked) and as an explainer with "Run blocking code" on /learn
+- [x] Shared site header/footer, "Learn" in nav, home teaser, FAQ: two servers on one machine, mobile badge fix, Tailwind v4 important fix, deep-link scroll
+- [ ] **Owner:** `npm publish -w spreadpulse --access public` for 0.2.1 (brings the event loop picture into users' dashboards), then set SITE.version = '0.2.1'
+
 ## Later ideas
 - Fastify / Koa adapters · cluster-wide view · dark mode · export a report (PDF) · mysql2 / mongodb one-line hooks
