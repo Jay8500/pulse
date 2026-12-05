@@ -1,7 +1,18 @@
 /** Options accepted by `nodePulse(options)`. Every field is optional. */
 export interface NodePulseOptions {
-  /** Port of the local dashboard + SSE server (Phase 2). Default `4321`. */
-  port?: number;
+  /** Port of the local dashboard + SSE server. Default `4321`. `false` = no server (metrics still collected). `0` = random port. */
+  port?: number | false;
+  /**
+   * Interface the dashboard binds to. Default `127.0.0.1` (this machine only), or `0.0.0.0` when `allowIps`
+   * contains a non-loopback address (then `secret` is required).
+   */
+  host?: string;
+  /** Folder with the built dashboard. Default: the `dist/ui` folder shipped inside this package. */
+  uiDir?: string;
+  /** Check responses for missing security headers, CORS mistakes, missing rate limits and 401/429 bursts. Default `true`. */
+  audit?: boolean;
+  /** Don't print the "dashboard on http://…" line or port warnings. Default `false`. */
+  silent?: boolean;
   /** A DB query slower than this is reported as slow. Default `100` ms. */
   dbSlowThresholdMs?: number;
   /** A request whose time-to-first-byte is above this raises an alert. Default `500` ms. */
@@ -10,9 +21,9 @@ export interface NodePulseOptions {
   eventLoopLagMs?: number;
   /** Steady heap growth above this (MB per minute, over 5 minutes) raises a leak alert. Default `2`. */
   memoryGrowthMbPerMin?: number;
-  /** Token required to open the dashboard / SSE stream (Phase 2). */
+  /** Token required to open the dashboard / SSE stream (min 16 chars). Required when remote IPs are allowed. */
   secret?: string;
-  /** IPs allowed to open the dashboard (Phase 2). Default: loopback only. */
+  /** IPs or IPv4 CIDR ranges allowed to open the dashboard, e.g. `['10.0.0.0/24']`. Default: loopback only. */
   allowIps?: string[];
   /** How many events (requests, slow queries, alerts) the ring buffer keeps. Default `1000`. */
   bufferSize?: number;
@@ -27,7 +38,11 @@ export interface NodePulseOptions {
 }
 
 export interface ResolvedOptions {
-  port: number;
+  port: number | false;
+  host: string;
+  uiDir: string | undefined;
+  audit: boolean;
+  silent: boolean;
   dbSlowThresholdMs: number;
   slowRequestMs: number;
   eventLoopLagMs: number;
@@ -102,7 +117,16 @@ export type AlertKind =
   | 'memory-growth'
   | 'slow-ttfb-db'
   | 'slow-ttfb-node'
-  | 'slow-query';
+  | 'slow-query'
+  // security & traffic (auditor)
+  | 'missing-security-headers'
+  | 'x-powered-by'
+  | 'cors-wildcard'
+  | 'cors-reflects-origin'
+  | 'cors-preflight-failing'
+  | 'auth-no-rate-limit'
+  | 'auth-failure-burst'
+  | 'rate-limit-burst';
 
 export type Severity = 'info' | 'warn' | 'critical';
 
@@ -182,11 +206,31 @@ export interface QueryStats {
   lastSeen: number;
 }
 
+export type CheckStatus = 'pass' | 'warn' | 'fail' | 'unknown';
+
+export interface SecurityCheck {
+  id: 'security-headers' | 'x-powered-by' | 'cors' | 'rate-limit';
+  title: string;
+  status: CheckStatus;
+  /** One plain-English line about what was seen. */
+  detail: string;
+}
+
+export interface SecurityReport {
+  checks: SecurityCheck[];
+  /** IPs with the most 401/403 responses in the current 1-minute window. */
+  authFailures: Array<{ ip: string; count: number }>;
+  /** 429 responses in the current 1-minute window. */
+  rateLimited: number;
+}
+
 export interface PulseSnapshot {
+  version: string;
+  security: SecurityReport;
   startedAt: number;
   process: { pid: number; node: string; platform: string; arch: string; uptimeS: number };
   system: { cpus: number; totalMemMb: number; freeMemMb: number; loadAvg: number[] };
-  options: Omit<ResolvedOptions, 'secret' | 'allowIps'>;
+  options: Omit<ResolvedOptions, 'secret' | 'allowIps' | 'uiDir'>;
   events: PulseEvent[];
   samples: SampleEvent[];
   routes: RouteStats[];

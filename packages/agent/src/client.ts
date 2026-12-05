@@ -17,6 +17,7 @@ const UA_RULES: Rule[] = [
   [/Alamofire|CFNetwork/i, 'mobile-app', 'iOS app'],
   [/; wv\)/, 'mobile-app', 'Android WebView'],
   [/bot|crawler|spider|slurp|facebookexternalhit/i, 'bot', 'Bot'],
+  [/^node$/, 'server', 'Node.js fetch'],
   [/node-fetch|undici|axios|got \(|python-requests|aiohttp|Go-http-client|Java\/|Apache-HttpClient/i, 'server', 'Server client'],
   [/Edg\//, 'browser', 'Edge'],
   [/OPR\//, 'browser', 'Opera'],

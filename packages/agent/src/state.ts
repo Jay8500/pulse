@@ -28,6 +28,11 @@ export function shared<T>(name: string, create: () => T): T {
   return b[name] as T;
 }
 
+/** Forgets the process-wide value `name` (used by `closePulse()`). */
+export function deleteShared(name: string): void {
+  delete bag()[name];
+}
+
 /** Returns the process-wide value `name` if it was created, else `undefined`. */
 export function peekShared<T>(name: string): T | undefined {
   return bag()[name] as T | undefined;

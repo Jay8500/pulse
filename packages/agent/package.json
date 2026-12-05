@@ -32,7 +32,7 @@
     "clean": "node scripts/clean.mjs",
     "build": "npm run clean && tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node scripts/post-build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "npm run build && node --test test/esm.test.mjs test/cjs.test.cjs"
+    "test": "npm run build && node --test test/esm.test.mjs test/cjs.test.cjs test/server.test.mjs"
   },
   "devDependencies": {
     "@types/node": "^18.19.0"

@@ -6,7 +6,9 @@ import {
   slowTtfbAdvice,
   type Advice,
 } from './advisor.js';
+import { SecurityAuditor } from './auditor.js';
 import { RingBuffer } from './ring-buffer.js';
+import { VERSION } from './version.js';
 import { CpuSampler, LoopSampler, MemorySampler } from './samplers.js';
 import { peekShared, shared } from './state.js';
 import { now, nsToMs, round1, toMb } from './time.js';
@@ -82,9 +84,28 @@ export class Collector {
   /** Request with the most Node.js time in the current sample window — the event-loop-lag suspect. */
   private windowTop: { route: string; nodeMs: number } | undefined;
 
+  readonly auditor: SecurityAuditor;
+
   constructor(readonly options: ResolvedOptions) {
     this.events = new RingBuffer<PulseEvent>(options.bufferSize);
     this.memory = new MemorySampler(options.sampleIntervalMs);
+    this.auditor = new SecurityAuditor((advice, key, extra, cooldownMs) => this.raise(advice, key, extra, cooldownMs));
+  }
+
+  /** Sequence number of the newest message (0 before anything happened). */
+  get latestSeq(): number {
+    return this.seq;
+  }
+
+  /**
+   * Oldest sequence number still held in memory. A client that last saw a seq older than this
+   * has missed messages that were overwritten, so it needs a fresh snapshot instead of a replay.
+   */
+  oldestSeq(): number {
+    const e = this.events.toArray()[0]?.seq ?? Infinity;
+    const s = this.samples.toArray()[0]?.seq ?? Infinity;
+    const oldest = Math.min(e, s);
+    return oldest === Infinity ? this.seq + 1 : oldest;
   }
 
   get running(): boolean {
@@ -102,7 +123,10 @@ export class Collector {
       const tick = now();
       const driftMs = nsToMs(tick - lastTick) - interval - this.loop.baselineMs;
       lastTick = tick;
-      this.sampleNow(driftMs);
+      // Read in the "check" phase, after ALL expired timers ran. After a long block, our JS timer and the
+      // histogram's native timer are both overdue; if we read first, reset() would discard the very
+      // interval that recorded the block. setImmediate guarantees the histogram tick happens first.
+      setImmediate(() => this.sampleNow(driftMs));
     }, interval);
     this.timer.unref(); // never keep the app alive just for sampling
   }
@@ -135,7 +159,7 @@ export class Collector {
     this.activeRequests++;
   }
 
-  requestFinished(input: RequestInput): void {
+  requestFinished(input: RequestInput): RequestEvent {
     this.activeRequests = Math.max(0, this.activeRequests - 1);
     const event: RequestEvent = { type: 'request', seq: ++this.seq, ts: Date.now(), ...input };
     this.events.push(event);
@@ -153,6 +177,7 @@ export class Collector {
         { route: key, requestId: event.id },
       );
     }
+    return event;
   }
 
   private updateRoute(e: RequestEvent): void {
@@ -247,12 +272,17 @@ export class Collector {
 
   // ── alerts ──────────────────────────────────────────────────────────────
 
-  /** Emits an alert unless the same kind+key fired in the last minute (no alert storms). */
-  private raise(advice: Advice, key: string, extra: { route?: string; requestId?: string } = {}): void {
+  /** Emits an alert unless the same kind+key fired within the cooldown (no alert storms). */
+  private raise(
+    advice: Advice,
+    key: string,
+    extra: { route?: string; requestId?: string } = {},
+    cooldownMs = ALERT_COOLDOWN_MS,
+  ): void {
     const throttleKey = `${advice.kind}|${key}`;
     const t = Date.now();
     const last = this.lastAlertAt.get(throttleKey);
-    if (last !== undefined && t - last < ALERT_COOLDOWN_MS) return;
+    if (last !== undefined && t - last < cooldownMs) return;
     if (this.lastAlertAt.size >= MAX_ALERT_KEYS) this.lastAlertAt.clear();
     this.lastAlertAt.set(throttleKey, t);
     const alert: AlertEvent = { type: 'alert', seq: ++this.seq, ts: t, ...advice, ...extra };
@@ -309,8 +339,10 @@ export class Collector {
   }
 
   snapshot(): PulseSnapshot {
-    const { secret: _secret, allowIps: _allowIps, ...publicOptions } = this.options;
+    const { secret: _secret, allowIps: _allowIps, uiDir: _uiDir, ...publicOptions } = this.options;
     return {
+      version: VERSION,
+      security: this.auditor.report(),
       startedAt: this.startedAt,
       process: {
         pid: process.pid,

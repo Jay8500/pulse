@@ -12,7 +12,7 @@ test('CJS build exposes the full API', () => {
 
 test('withPulse works with a plain node:http server', async () => {
   const server = http.createServer(
-    pulse.withPulse((req, res) => res.end(pulse.getCorrelationId()), { sampleIntervalMs: 60000 }),
+    pulse.withPulse((req, res) => res.end(pulse.getCorrelationId()), { sampleIntervalMs: 60000, port: false }),
   );
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   try {
@@ -28,4 +28,5 @@ test('withPulse works with a plain node:http server', async () => {
 test('invalid options fail fast with a clear message', () => {
   assert.throws(() => pulse.nodePulse({ port: 70000 }), /port/);
   assert.throws(() => pulse.nodePulse({ secret: 'short' }), /secret/);
+  assert.throws(() => pulse.nodePulse({ allowIps: ['10.0.0.0/8'] }), /secret is required|"secret" is required/);
 });

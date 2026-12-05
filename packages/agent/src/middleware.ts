@@ -1,6 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { classifyClient } from './client.js';
-import { getCollector, type Collector } from './collector.js';
+import { getCollector, peekCollector, type Collector } from './collector.js';
+import { startPulseServer, stopPulseServer } from './server.js';
+import { deleteShared } from './state.js';
 import { createContext, dbWallMs, storage, type RequestContext } from './context.js';
 import { resolveOptions } from './options.js';
 import { pathOf, resolveRoute } from './route.js';
@@ -27,6 +29,7 @@ export function nodePulse(options: NodePulseOptions = {}): PulseMiddleware {
   }
   const collector = getCollector(opts);
   collector.start();
+  startPulseServer(collector, collector.options); // first call's options win, like the collector
 
   return function nodePulseMiddleware(req, res, next) {
     const ctx = createContext(req, opts.correlationHeader);
@@ -34,6 +37,16 @@ export function nodePulse(options: NodePulseOptions = {}): PulseMiddleware {
     instrument(req, res, ctx, opts, collector);
     if (next) storage.run(ctx, next);
   };
+}
+
+/**
+ * Stops sampling, closes the dashboard and forgets all collected data.
+ * Use it in tests or graceful shutdown; a later `nodePulse()` starts fresh.
+ */
+export async function closePulse(): Promise<void> {
+  peekCollector()?.stop();
+  deleteShared('collector');
+  await stopPulseServer();
 }
 
 /** For plain `node:http` servers: `http.createServer(withPulse((req, res) => { ... }))`. */
@@ -83,7 +96,7 @@ function instrument(
     const length = Number(res.getHeader('content-length'));
     const ip = req.socket?.remoteAddress;
 
-    collector.requestFinished({
+    const event = collector.requestFinished({
       id: ctx.id,
       method: req.method ?? 'GET',
       route: route ?? resolveRoute(req),
@@ -99,6 +112,7 @@ function instrument(
       client: classifyClient(req),
       ...(ip ? { ip } : {}),
     });
+    if (opts.audit) collector.auditor.inspect(req, res, event);
   };
   // 'finish' = last byte handed to the OS. 'close' also fires when the client disconnects early.
   res.once('finish', finish);

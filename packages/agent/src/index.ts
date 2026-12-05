@@ -4,7 +4,10 @@
  *   import { nodePulse, trackPg, trackQuery, getCorrelationId } from '@spreadapps/node-pulse';
  *   app.use(nodePulse({ dbSlowThresholdMs: 100 }));
  */
-export { nodePulse, withPulse } from './middleware.js';
+export { closePulse, nodePulse, withPulse } from './middleware.js';
+export { dashboardReady } from './server.js';
+export type { DashboardInfo } from './server.js';
+export { VERSION } from './version.js';
 export type { NextFn, PulseMiddleware } from './middleware.js';
 export { trackPg, trackQuery } from './db.js';
 export type { TrackQueryOptions } from './db.js';

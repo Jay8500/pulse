@@ -15,7 +15,7 @@ import {
 } from '@spreadapps/node-pulse';
 
 // Long interval: tests call sampleNow() themselves.
-const pulse = nodePulse({ sampleIntervalMs: 60_000, slowRequestMs: 10_000 });
+const pulse = nodePulse({ sampleIntervalMs: 60_000, slowRequestMs: 10_000, port: false, audit: false });
 const collector = getCollector();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

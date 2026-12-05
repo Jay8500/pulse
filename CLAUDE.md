@@ -6,7 +6,7 @@ Brand in visible text is always "Spread Apps" (two words); `spreadapps` only in 
 ## Layout (npm workspaces)
 - `packages/agent/` — the published npm package. TypeScript → dual ESM (`dist/esm`) + CJS (`dist/cjs`).
 - `packages/ui/` — Angular 22 + Tailwind v4 PWA: `/` docs portal (Netlify), `/dashboard` (served by the agent on :4321). *(Phase 3)*
-- `packages/demo-server/` — Express app that simulates lag, leaks, slow SQL, auth bursts. *(Phase 2)*
+- `packages/demo-server/` — Express 5 app that simulates lag, leaks, slow SQL, auth bursts (`npm run demo`, `npm run traffic`).
 - `docs/ROADMAP.md` — the ONE pending list. Update it when a phase finishes.
 
 ## Hard rules for `packages/agent`
@@ -24,6 +24,9 @@ Brand in visible text is always "Spread Apps" (two words); `spreadapps` only in 
 7. **Every alert = plain-English cause + copy-paste Node.js fix** (see `src/advisor.ts`).
 8. One shared state per process via `globalThis[Symbol.for('@spreadapps/node-pulse')]` (see `src/state.ts`) so ESM and
    CJS copies of the package share the same collector.
+9. **Dashboard server is secure by default:** binds 127.0.0.1, remote `allowIps` require `secret`, Host-header guard
+   without a secret, GET/HEAD only, never trusts X-Forwarded-For, CSP on every page. It must never crash or keep alive
+   the host app (`unref`, EADDRINUSE → log once).
 
 ## Commands
 - `npm install` (root) · `npm run build` · `npm run typecheck` · `npm test`
