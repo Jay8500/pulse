@@ -22,7 +22,7 @@ import { CODE, EXAMPLE_ALERT, FAQ, FEATURES, PRIVACY, STEPS, STEPS_CLI } from '.
           <div>
             <p class="inline-flex items-center gap-2 rounded-full border border-brand-100 bg-brand-50 px-3 py-1 text-xs font-bold text-brand">
               <span class="relative flex size-2"><span class="absolute inline-flex size-full animate-ping rounded-full bg-brand-2 opacity-70"></span><span class="relative inline-flex size-2 rounded-full bg-brand"></span></span>
-              @if (site.onNpm) { v{{ site.version }} on npm · } Free &amp; open source<span class="hidden sm:inline">&nbsp;· Made with <span class="text-rose-500">❤️</span> for India</span>
+              <span>@if (site.onNpm) {v{{ site.version }} on npm · }Free &amp; open source<span class="hidden sm:inline"> · Made with <span class="text-rose-500">❤️</span> for India</span></span>
             </p>
             <h1 class="mt-5 text-4xl leading-[1.08] font-extrabold sm:text-5xl md:text-[3.3rem]">
               Find out why your <span class="bg-gradient-to-r from-brand to-brand-3 bg-clip-text text-transparent">Node.js API is slow.</span>
