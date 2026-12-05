@@ -77,8 +77,7 @@ const SCENARIOS: Array<{ id: Scenario; label: string; icon: string; tab: TabId }
         @if (store.isSandbox()) {
           <section class="mt-4 rounded-2xl border border-brand-100 bg-brand-50/60 p-4">
             <p class="flex items-start gap-2 text-sm text-ink"><svg lucideIcon="flask" [size]="18" class="mt-0.5 text-brand" />
-              <span><b>Sandbox:</b> this is a pretend online-shop API running in your browser. Nothing is sent anywhere. Press a button to cause a
-                problem and watch Node Pulse explain it. The alert texts are the real ones from the npm package.</span></p>
+              <span><b>Demo:</b> a pretend shop API running in your browser. Press a button to cause a problem — then open the alert to see why it happened and how to fix it.</span></p>
             <div class="mt-3 flex flex-wrap gap-2">
               @for (s of scenarios; track s.id) {
                 <button type="button" class="btn btn-ghost btn-sm" (click)="run(s.id, s.tab)"><svg [lucideIcon]="s.icon" [size]="15" class="text-brand" /> {{ s.label }}</button>
