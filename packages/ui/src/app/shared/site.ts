@@ -1,9 +1,13 @@
-/** Single place for links and release state. Flip `onNpm` to true right after `npm publish`. */
+/**
+ * Single place for links and release state.
+ * After `npm publish -w spreadpulse`: set onNpm = true (shows npm links, removes the "publishing soon" notes).
+ */
 export const SITE = {
-  onNpm: true,
-  /** true once v0.2.0 (with `npx spreadpulse init`) is published. */
-  cliReady: false,
-  version: '0.1.0',
+  /** Is `spreadpulse` live on npm? */
+  onNpm: false,
+  /** Show the one-command setup (`npx spreadpulse init`, v0.2.0+). */
+  cliReady: true,
+  version: '0.2.0',
   pkg: 'spreadpulse',
   github: 'https://github.com/Jay8500/pulse',
   npm: 'https://www.npmjs.com/package/spreadpulse',

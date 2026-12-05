@@ -19,7 +19,7 @@ import { CODE, EXAMPLE_ALERT, FAQ, FEATURES, PRIVACY, STEPS, STEPS_CLI } from '.
           <a href="#features" class="hover:text-brand">Features</a>
           <a href="#install" class="hover:text-brand">Install</a>
           <a href="#faq" class="hover:text-brand">FAQ</a>
-          <a [href]="site.npm" target="_blank" rel="noopener" class="hover:text-brand">npm</a>
+          @if (site.onNpm) { <a [href]="site.npm" target="_blank" rel="noopener" class="hover:text-brand">npm</a> }
           <a [href]="site.github" target="_blank" rel="noopener" class="hover:text-brand" aria-label="GitHub"><np-github [size]="18" /></a>
         </div>
         <a routerLink="/dashboard" class="btn btn-primary min-h-10 px-4 text-sm">Live demo</a>
@@ -34,7 +34,7 @@ import { CODE, EXAMPLE_ALERT, FAQ, FEATURES, PRIVACY, STEPS, STEPS_CLI } from '.
           <div>
             <p class="inline-flex items-center gap-2 rounded-full border border-brand-100 bg-brand-50 px-3 py-1 text-xs font-bold text-brand">
               <span class="relative flex size-2"><span class="absolute inline-flex size-full animate-ping rounded-full bg-brand-2 opacity-70"></span><span class="relative inline-flex size-2 rounded-full bg-brand"></span></span>
-              v{{ site.version }} on npm · Free · Made with <span class="text-rose-500">❤️</span> for India
+              @if (site.onNpm) { v{{ site.version }} on npm · } Free &amp; open source · Made with <span class="text-rose-500">❤️</span> for India
             </p>
             <h1 class="mt-5 text-4xl leading-[1.08] font-extrabold sm:text-5xl md:text-[3.3rem]">
               Find out why your <span class="bg-gradient-to-r from-brand to-brand-3 bg-clip-text text-transparent">Node.js API is slow.</span>
@@ -48,6 +48,9 @@ import { CODE, EXAMPLE_ALERT, FAQ, FEATURES, PRIVACY, STEPS, STEPS_CLI } from '.
               <a href="#how" class="btn btn-ghost">How to use <svg lucideIcon="chevron-right" [size]="18" /></a>
             </div>
             <np-code class="mt-5 max-w-md" file="terminal" [code]="heroCommand" />
+            @if (!site.onNpm) {
+              <p class="mt-2 flex items-center gap-1.5 text-xs font-semibold text-warn"><svg lucideIcon="info" [size]="14" /> Publishing to npm in the next few days — try the live demo now.</p>
+            }
             <p class="mt-3 text-xs text-muted">Free · No cloud · No sign-up · Node.js 18+</p>
           </div>
 
@@ -146,7 +149,10 @@ import { CODE, EXAMPLE_ALERT, FAQ, FEATURES, PRIVACY, STEPS, STEPS_CLI } from '.
       <section id="install" class="mx-auto max-w-6xl px-4 pt-16">
         <p class="eyebrow">Install</p>
         <h2 class="mt-2 text-3xl font-extrabold sm:text-4xl">Copy, paste, done</h2>
-        <p class="mt-2 text-muted">Pick your setup. Database timing is optional.</p>
+        <p class="mt-2 text-muted">Prefer to add it by hand? Pick your setup. Database timing is optional.</p>
+        @if (!site.onNpm) {
+          <p class="mt-3 inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-warn"><svg lucideIcon="info" [size]="14" /> These work as soon as <b>spreadpulse</b> is on npm (next few days).</p>
+        }
         <div class="mt-6 grid gap-4 lg:grid-cols-[12rem_1fr]">
           <div class="flex gap-2 overflow-x-auto lg:flex-col" role="tablist" aria-label="Setup examples">
             @for (c of code; track c.id) {
@@ -209,7 +215,7 @@ import { CODE, EXAMPLE_ALERT, FAQ, FEATURES, PRIVACY, STEPS, STEPS_CLI } from '.
         <np-logo [size]="26" />
         <p>A <a [href]="site.spreadApps" class="font-semibold text-ink hover:text-brand">Spread Apps™</a> product · Made with <span class="text-rose-500">❤️</span> for India · © {{ year }}</p>
         <div class="flex gap-4">
-          <a [href]="site.npm" target="_blank" rel="noopener" class="font-semibold hover:text-brand">npm</a>
+          @if (site.onNpm) { <a [href]="site.npm" target="_blank" rel="noopener" class="font-semibold hover:text-brand">npm</a> }
           <a [href]="site.github" target="_blank" rel="noopener" class="font-semibold hover:text-brand">GitHub</a>
           <a [href]="site.engine" class="font-semibold hover:text-brand">Spread Engine</a>
           <a [href]="site.tools" class="font-semibold hover:text-brand">Free tools</a>
