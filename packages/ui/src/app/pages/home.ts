@@ -4,7 +4,7 @@ import { CodeBlock } from '../shared/code-block';
 import { GithubIcon, Icon } from '../shared/icon';
 import { PulseLogo, PulseMark } from '../shared/logo';
 import { SITE } from '../shared/site';
-import { CODE, EXAMPLE_ALERT, FAQ, FEATURES, PRIVACY, STEPS } from './content';
+import { CODE, EXAMPLE_ALERT, FAQ, FEATURES, PRIVACY, STEPS, STEPS_CLI } from './content';
 
 /** pulse.spreadapps.in — short, simple: what it is, 3 steps, what it finds, install, privacy, FAQ. */
 @Component({
@@ -47,7 +47,7 @@ import { CODE, EXAMPLE_ALERT, FAQ, FEATURES, PRIVACY, STEPS } from './content';
               <a routerLink="/dashboard" class="btn btn-primary"><svg lucideIcon="play" [size]="16" /> Try the live demo</a>
               <a href="#how" class="btn btn-ghost">How to use <svg lucideIcon="chevron-right" [size]="18" /></a>
             </div>
-            <np-code class="mt-5 max-w-md" file="terminal" [code]="'npm install ' + site.pkg" />
+            <np-code class="mt-5 max-w-md" file="terminal" [code]="heroCommand" />
             <p class="mt-3 text-xs text-muted">Free · No cloud · No sign-up · Node.js 18+</p>
           </div>
 
@@ -221,7 +221,8 @@ import { CODE, EXAMPLE_ALERT, FAQ, FEATURES, PRIVACY, STEPS } from './content';
 export class Home {
   protected readonly site = SITE;
   protected readonly year = new Date().getFullYear();
-  protected readonly steps = STEPS;
+  protected readonly steps = SITE.cliReady ? STEPS_CLI : STEPS;
+  protected readonly heroCommand = SITE.cliReady ? 'npx ' + SITE.pkg + ' init' : 'npm install ' + SITE.pkg;
   protected readonly features = FEATURES;
   protected readonly example = EXAMPLE_ALERT;
   protected readonly code = CODE;

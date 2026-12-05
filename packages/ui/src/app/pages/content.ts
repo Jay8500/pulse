@@ -6,6 +6,19 @@ export const STEPS = [
   { icon: 'monitor', title: 'Open the dashboard', text: 'Run your app and open this link.', code: 'http://localhost:4321/dashboard', file: 'browser' },
 ];
 
+/** Steps once `npx @spreadapps/node-pulse init` is on npm (v0.2.0+) — shown when SITE.cliReady is true. */
+export const STEPS_CLI = [
+  { icon: 'terminal', title: 'Run one command', text: 'In your project folder (where package.json is).', code: 'npx @spreadapps/node-pulse init', file: 'terminal' },
+  {
+    icon: 'check',
+    title: 'Answer 2 questions',
+    text: 'Pick your server file and press Y. It installs the package and adds the code.',
+    code: 'Which file creates your server?\n  1) src/server.js  (Express)\nChoose [1]: 1\nGo ahead? (Y/n) y\n✔ Done!',
+    file: 'terminal',
+  },
+  { icon: 'monitor', title: 'Open the dashboard', text: 'Start your app and open this link.', code: 'http://localhost:4321/dashboard', file: 'browser' },
+];
+
 export const FEATURES = [
   { icon: 'database', title: 'Code or database?', text: 'Every request shows Node.js time and database time side by side.' },
   { icon: 'zap', title: 'Server freezing?', text: 'Finds the code that blocks Node.js and tells you which route.' },

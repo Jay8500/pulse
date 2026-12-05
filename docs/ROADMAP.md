@@ -56,7 +56,9 @@
 - [x] Routes: slowest-endpoints stacked bars, response-time heatmap (route × 10 s)
 - [x] Security: client-type and status-code donuts, apps bar chart, failed logins per IP
 - [x] Tooltip text from the API is HTML-escaped; validated palette; status = colour + word
+- [x] `npx @spreadapps/node-pulse init`: asks for the server file, previews lines, installs, adds nodePulse + trackPg (40 tests)
 - [ ] **Owner:** `npm publish -w @spreadapps/node-pulse --access public` (2FA)
+- [ ] After publish: `SITE.cliReady = true` + version label 0.2.0 in packages/ui/src/app/shared/site.ts
 
 ## Later ideas
 - Fastify / Koa adapters · cluster-wide view · dark mode · export a report (PDF) · mysql2 / mongodb one-line hooks

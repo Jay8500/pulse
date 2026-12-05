@@ -26,6 +26,10 @@ Brand in visible text is always "Spread Apps" (two words); `spreadapps` only in 
 7. **Every alert = plain-English cause + copy-paste Node.js fix** (see `src/advisor.ts`).
 8. One shared state per process via `globalThis[Symbol.for('@spreadapps/node-pulse')]` (see `src/state.ts`) so ESM and
    CJS copies of the package share the same collector.
+10. **CLI (`src/cli.ts`, bin `node-pulse`, `npx @spreadapps/node-pulse init`)** is the only place allowed to use
+   node:readline and node:child_process. It must never edit a file without showing the lines and getting Y (or --yes),
+   installs first and edits only if the install worked, and refuses (with the manual line) when unsure. Edits live in
+   pure functions in `src/setup.ts` (tested in test/cli.test.mjs). No install scripts in package.json — ever.
 9. **Dashboard server is secure by default:** binds 127.0.0.1, remote `allowIps` require `secret`, Host-header guard
    without a secret, GET/HEAD only, never trusts X-Forwarded-For, CSP on every page. It must never crash or keep alive
    the host app (`unref`, EADDRINUSE → log once).

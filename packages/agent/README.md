@@ -9,7 +9,19 @@ Runs 100% on your server — no cloud, no account, works air-gapped.
 - Every alert comes with a plain-English cause and a copy-paste fix.
 - Node.js >= 18, ESM + CommonJS, Express / Connect / plain `http`.
 
-## Install
+## Quick setup (one command)
+
+In your project's root folder (where `package.json` is):
+
+```bash
+npx @spreadapps/node-pulse init
+```
+
+It asks which file starts your server, shows the exact lines it will add, and only after you press **Y** it
+installs the package and adds them (plus `trackPg` if it finds a PostgreSQL `Pool`). It never edits anything
+without asking. Options: `--file <path>`, `--yes`, `--dry-run`, `--no-install`.
+
+## Manual install
 
 ```bash
 npm install @spreadapps/node-pulse

@@ -1,6 +1,8 @@
 /** Single place for links and release state. Flip `onNpm` to true right after `npm publish`. */
 export const SITE = {
   onNpm: true,
+  /** true once v0.2.0 (with `npx @spreadapps/node-pulse init`) is published. */
+  cliReady: false,
   version: '0.1.0',
   pkg: '@spreadapps/node-pulse',
   github: 'https://github.com/Jay8500/pulse',
