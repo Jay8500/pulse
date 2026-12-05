@@ -4,7 +4,7 @@
  */
 export const SITE = {
   /** Is `spreadpulse` live on npm? */
-  onNpm: false,
+  onNpm: true,
   /** Show the one-command setup (`npx spreadpulse init`, v0.2.0+). */
   cliReady: true,
   version: '0.2.0',

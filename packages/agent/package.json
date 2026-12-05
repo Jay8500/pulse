@@ -7,7 +7,7 @@
   "module": "./dist/esm/index.js",
   "types": "./dist/cjs/index.d.ts",
   "bin": {
-    "spreadpulse": "./dist/cjs/cli.js"
+    "spreadpulse": "dist/cjs/cli.js"
   },
   "exports": {
     ".": {

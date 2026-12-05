@@ -57,8 +57,9 @@
 - [x] Security: client-type and status-code donuts, apps bar chart, failed logins per IP
 - [x] Tooltip text from the API is HTML-escaped; validated palette; status = colour + word
 - [x] `npx spreadpulse init`: asks for the server file, previews lines, installs, adds spreadPulse + trackPg (40 tests)
-- [ ] **Owner:** `npm publish -w spreadpulse --access public` (2FA)
-- [ ] After publish: `SITE.cliReady = true` + version label 0.2.0 in packages/ui/src/app/shared/site.ts
+- [x] Published spreadpulse@0.2.0 (2026-12-05) — verified: `npx spreadpulse init` from npm in a fresh project
+- [x] Site switched to spreadpulse (onNpm + cliReady)
+- [ ] **Owner:** `npm deprecate @spreadapps/node-pulse "Renamed to spreadpulse - use: npx spreadpulse init"`
 
 ## Later ideas
 - Fastify / Koa adapters · cluster-wide view · dark mode · export a report (PDF) · mysql2 / mongodb one-line hooks
