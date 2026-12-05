@@ -49,5 +49,14 @@
   `npm run pack:check`, then `npm publish -w @spreadapps/node-pulse --access public`
 - [ ] Later: npm trusted publishing from CI on version tags; add Pulse to spreadapps.in portfolio
 
+## v0.2.0 — Interactive charts ✅ (publish pending)
+- [x] Apache ECharts (Apache-2.0, free for any use, bundled — no CDN, works offline, CSP-safe), only in the lazy /dashboard chunk
+- [x] Overview: health gauges (event loop, CPU, server errors), Node vs DB stacked bars, traffic timeline with zoom
+- [x] Event loop & memory: zoomable timelines with alert line, heap vs RSS, CPU vs event-loop busy, GC pause bars
+- [x] Routes: slowest-endpoints stacked bars, response-time heatmap (route × 10 s)
+- [x] Security: client-type and status-code donuts, apps bar chart, failed logins per IP
+- [x] Tooltip text from the API is HTML-escaped; validated palette; status = colour + word
+- [ ] **Owner:** `npm publish -w @spreadapps/node-pulse --access public` (2FA)
+
 ## Later ideas
 - Fastify / Koa adapters · cluster-wide view · dark mode · export a report (PDF) · mysql2 / mongodb one-line hooks

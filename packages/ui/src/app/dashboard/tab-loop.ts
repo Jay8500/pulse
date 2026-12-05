@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
-import { LineChart, type Series } from './charts';
+import { gauge, timeChart } from './chart-options';
+import { Chart, DB, NODE, PALETTE } from './charts';
 import { mb, ms, pct } from './format';
 import { PulseStore } from './pulse-store';
 import { AlertCard, Kpi } from './widgets';
@@ -8,7 +9,7 @@ const LOOP_KINDS = new Set(['event-loop-lag', 'memory-growth']);
 
 @Component({
   selector: 'np-tab-loop',
-  imports: [Kpi, LineChart, AlertCard],
+  imports: [Kpi, Chart, AlertCard],
   template: `
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <np-kpi label="Event loop delay (p99)" icon="gauge" [value]="ms(last()?.loop?.lagP99Ms)" hint="0 ms = nothing is blocking" [tone]="lagTone()" />
@@ -18,24 +19,35 @@ const LOOP_KINDS = new Set(['event-loop-lag', 'memory-growth']);
     </div>
 
     <section class="card mt-4 p-4 sm:p-5">
-      <h2 class="text-lg font-bold">Event loop delay</h2>
-      <p class="text-sm text-muted">Node.js runs your JavaScript on one thread. When code runs for a long time without pausing (a big loop,
-        <code>fs.readFileSync</code>, heavy JSON), every other request waits. This line shows how late the loop was. Below the dashed line is healthy.</p>
-      <np-line-chart class="mt-3" [series]="lag()" [times]="times()" unit="ms" [threshold]="limit" thresholdLabel="Alert limit" [minMax]="10" label="Event loop delay p99 over time" />
+      <div class="grid items-center gap-4 lg:grid-cols-[1fr_15rem]">
+        <div>
+          <h2 class="text-lg font-bold">Event loop delay</h2>
+          <p class="text-sm text-muted">Node.js runs your code on one thread. A long sync task (big loop, <code>fs.readFileSync</code>, heavy JSON)
+            makes every other request wait. Spikes above the dashed line are problems. Drag to zoom.</p>
+        </div>
+        <div><np-chart [options]="lagGauge()" [height]="150" label="Event loop delay now" /></div>
+      </div>
+      <np-chart class="mt-2" [options]="lag()" [height]="260" label="Event loop delay over time" />
     </section>
 
     <div class="mt-4 grid gap-4 lg:grid-cols-2">
       <section class="card min-w-0 p-4 sm:p-5">
         <h2 class="text-lg font-bold">Memory</h2>
-        <p class="text-sm text-muted">A healthy heap looks like a saw: it grows, garbage collection frees it, it drops. A line that only goes up is a leak.</p>
-        <np-line-chart class="mt-3" [series]="memory()" [times]="times()" unit="MB" [minMax]="50" label="Heap used and total process memory over time" />
+        <p class="text-sm text-muted">Healthy memory goes up and down like a saw. A line that only goes up is a leak.</p>
+        <np-chart class="mt-3" [options]="memory()" [height]="240" label="Heap used and total memory over time" />
       </section>
       <section class="card min-w-0 p-4 sm:p-5">
-        <h2 class="text-lg font-bold">CPU</h2>
-        <p class="text-sm text-muted">CPU used by this process. 100% means one core is fully busy — usually the same moments the event loop is blocked.</p>
-        <np-line-chart class="mt-3" [series]="cpu()" [times]="times()" unit="%" [minMax]="20" label="CPU percent over time" />
+        <h2 class="text-lg font-bold">CPU &amp; event loop busy</h2>
+        <p class="text-sm text-muted">Both near 100% at the same moment = your code is doing heavy work on the main thread.</p>
+        <np-chart class="mt-3" [options]="cpu()" [height]="240" label="CPU and event loop utilisation over time" />
       </section>
     </div>
+
+    <section class="card mt-4 p-4 sm:p-5">
+      <h2 class="text-lg font-bold">Garbage collection pauses</h2>
+      <p class="text-sm text-muted">Time Node.js paused to clean up memory, per second. Tall bars often = too many short-lived objects.</p>
+      <np-chart class="mt-3" [options]="gc()" [height]="180" label="Garbage collection pause time per second" />
+    </section>
 
     <section class="mt-4">
       <h2 class="text-lg font-bold">Event loop &amp; memory alerts</h2>
@@ -54,23 +66,43 @@ export class TabLoop {
   protected readonly ms = ms;
   protected readonly mb = mb;
   protected readonly pct = pct;
-
-  protected readonly last = this.store.lastSample;
-  private readonly window = computed(() => this.store.samples().slice(-300));
-  protected readonly times = computed(() => this.window().map((s) => s.ts));
   /** Matches the agent default eventLoopLagMs. */
   protected readonly limit = 50;
 
-  protected readonly lag = computed<Series[]>(() => [
-    { name: 'Delay p99', color: 'var(--color-node)', values: this.window().map((s) => s.loop.lagP99Ms) },
-  ]);
-  protected readonly memory = computed<Series[]>(() => [
-    { name: 'Heap used', color: 'var(--color-node)', values: this.window().map((s) => s.memory.heapUsedMb) },
-    { name: 'Total (RSS)', color: 'var(--color-db)', values: this.window().map((s) => s.memory.rssMb) },
-  ]);
-  protected readonly cpu = computed<Series[]>(() => [
-    { name: 'CPU', color: 'var(--color-node)', values: this.window().map((s) => s.cpuPercent) },
-  ]);
+  protected readonly last = this.store.lastSample;
+  private readonly window = computed(() => this.store.samples().slice(-600));
+
+  protected readonly lagGauge = computed(() => gauge(this.last()?.loop.lagP99Ms ?? 0, 200, 'ms', 50, 150));
+  protected readonly lag = computed(() =>
+    timeChart([{ name: 'Delay p99', color: NODE, data: this.window().map((s) => [s.ts, s.loop.lagP99Ms]), area: true }], 'ms', {
+      limit: this.limit, limitLabel: 'Alert limit', zoom: true, minMax: 10,
+    }),
+  );
+  protected readonly memory = computed(() =>
+    timeChart(
+      [
+        { name: 'Heap used', color: NODE, data: this.window().map((s) => [s.ts, s.memory.heapUsedMb]), area: true },
+        { name: 'Total (RSS)', color: DB, data: this.window().map((s) => [s.ts, s.memory.rssMb]) },
+      ],
+      'MB',
+      { zoom: true, minMax: 50 },
+    ),
+  );
+  protected readonly cpu = computed(() =>
+    timeChart(
+      [
+        { name: 'CPU', color: NODE, data: this.window().map((s) => [s.ts, s.cpuPercent]) },
+        { name: 'Event loop busy', color: PALETTE[2]!, data: this.window().map((s) => [s.ts, s.loop.utilization * 100]) },
+      ],
+      '%',
+      { zoom: true, minMax: 20 },
+    ),
+  );
+  protected readonly gc = computed(() =>
+    timeChart([{ name: 'GC pause', color: PALETTE[6]!, data: this.window().slice(-180).map((s) => [s.ts, s.memory.gcPauseMs]), bar: true }], 'ms', {
+      minMax: 5,
+    }),
+  );
 
   protected readonly lagTone = computed(() => {
     const v = this.last()?.loop.lagP99Ms ?? 0;

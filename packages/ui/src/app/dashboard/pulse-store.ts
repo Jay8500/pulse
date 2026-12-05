@@ -165,7 +165,7 @@ export class PulseStore {
       (s) => this.stats.set(s),
     );
     this.info.set({
-      version: '0.1.0',
+      version: '0.2.0',
       node: 'v22.12.0',
       platform: 'linux x64',
       pid: 4242,

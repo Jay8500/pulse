@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import type { ClientKind } from '@agent/types';
-import { BarList } from './charts';
+import { donut, hbars } from './chart-options';
+import { Chart } from './charts';
 import { PulseStore } from './pulse-store';
 import { AlertCard, Kpi, StatusPill } from './widgets';
 
@@ -27,7 +28,7 @@ const CHECK_HELP: Record<string, string> = {
 
 @Component({
   selector: 'np-tab-security',
-  imports: [Kpi, StatusPill, BarList, AlertCard],
+  imports: [Kpi, StatusPill, Chart, AlertCard],
   template: `
     <section>
       <h2 class="text-lg font-bold">Security checklist</h2>
@@ -59,24 +60,28 @@ const CHECK_HELP: Record<string, string> = {
       <section class="card p-4 sm:p-5">
         <h2 class="font-bold">Who calls your API</h2>
         <p class="text-xs text-muted">Detected from the User-Agent and Origin headers.</p>
-        <np-bar-list class="mt-3" [data]="byKind()" />
+        <np-chart class="mt-3" [options]="kindChart()" [height]="300" label="Requests by client type" />
       </section>
       <section class="card p-4 sm:p-5">
         <h2 class="font-bold">Apps &amp; tools</h2>
         <p class="text-xs text-muted">Frontend guessed from the dev-server port, or set it with an <code>x-client-app</code> header.</p>
-        <np-bar-list class="mt-3" [data]="byApp()" />
+        <np-chart class="mt-3" [options]="appChart()" [height]="300" label="Requests by app or tool" />
       </section>
       <section class="card p-4 sm:p-5">
-        <h2 class="font-bold">Failed logins by IP</h2>
-        <p class="text-xs text-muted">Many failures from one IP is password guessing.</p>
-        <np-bar-list class="mt-3" [data]="byIp()" />
+        <h2 class="font-bold">Response status codes</h2>
+        <p class="text-xs text-muted">Last {{ store.requests().length }} requests.</p>
+        <np-chart class="mt-3" [options]="statusChart()" [height]="300" label="Responses by status code" />
       </section>
     </div>
 
     <section class="card mt-4 p-4 sm:p-5">
-      <h2 class="font-bold">Response status codes</h2>
-      <p class="text-xs text-muted">Last {{ store.requests().length }} requests.</p>
-      <np-bar-list class="mt-3" [data]="statuses()" />
+      <h2 class="font-bold">Failed logins by IP</h2>
+      <p class="text-xs text-muted">Many failures from one IP in a minute is password guessing.</p>
+      @if (byIp().length) {
+        <np-chart class="mt-3" [options]="ipChart()" [height]="ipHeight()" label="Failed logins by IP address" />
+      } @else {
+        <p class="mt-4 text-sm text-muted">No failed logins in the last minute. 👍</p>
+      }
     </section>
 
     <section class="mt-4">
@@ -112,6 +117,12 @@ export class TabSecurity {
   protected readonly statuses = computed(() =>
     this.count(this.store.requests().map((r) => (r.status >= 500 ? '5xx server error' : r.status >= 400 ? '4xx client error' : r.status >= 300 ? '3xx redirect' : '2xx success'))),
   );
+
+  protected readonly kindChart = computed(() => donut(this.byKind().map((d) => ({ name: d.label, value: d.value }))));
+  protected readonly appChart = computed(() => hbars(this.byApp()));
+  protected readonly ipHeight = computed(() => 40 + this.byIp().length * 34);
+  protected readonly ipChart = computed(() => hbars(this.byIp(), 'count', '#b45309'));
+  protected readonly statusChart = computed(() => donut(this.statuses().map((d) => ({ name: d.label, value: d.value }))));
 
   protected help(id: string): string {
     return CHECK_HELP[id] ?? '';

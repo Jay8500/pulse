@@ -1,29 +1,43 @@
 import { Component, computed, inject } from '@angular/core';
-import { SplitBars, type SplitItem } from './charts';
+import { gauge, splitChart, timeChart } from './chart-options';
+import { Chart, DB, NODE, PALETTE } from './charts';
 import { clock, ms, pct, percentile } from './format';
 import { PulseStore } from './pulse-store';
 import { AlertCard, Kpi } from './widgets';
 
+const BUCKET_MS = 5000;
+
 @Component({
   selector: 'np-tab-overview',
-  imports: [Kpi, SplitBars, AlertCard],
+  imports: [Kpi, Chart, AlertCard],
   template: `
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <np-kpi label="Requests / min" icon="activity" [value]="rpm()" hint="Last 60 seconds" />
-      <np-kpi label="p95 time to first byte" icon="timer" [value]="p95()" hint="95% of requests are faster" [tone]="p95Tone()" />
+      <np-kpi label="p95 response time" icon="timer" [value]="p95()" hint="95% of requests are faster" [tone]="p95Tone()" />
       <np-kpi label="Server errors" icon="warn" [value]="errorRate()" hint="5xx in the last 200 requests" [tone]="errorTone()" />
-      <np-kpi label="Time spent in database" icon="database" [value]="dbShare()" hint="Share of TTFB, last 200 requests" />
+      <np-kpi label="Time in database" icon="database" [value]="dbShare()" hint="Share of response time" />
     </div>
 
     <section class="card mt-4 p-4 sm:p-5">
-      <div class="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 class="text-lg font-bold">Where does the time go?</h2>
-          <p class="text-sm text-muted">Last {{ split().length }} requests. Blue is your Node.js code, orange is waiting for the database.
-            Mostly orange → speed up queries. Mostly blue → speed up your code.</p>
-        </div>
+      <h2 class="text-lg font-bold">Health right now</h2>
+      <p class="text-sm text-muted">Green is healthy. Each gauge updates every second.</p>
+      <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <div><np-chart [options]="loopGauge()" [height]="170" label="Event loop delay gauge" /><p class="-mt-3 text-center text-xs font-semibold text-muted">Event loop delay</p></div>
+        <div><np-chart [options]="cpuGauge()" [height]="170" label="CPU gauge" /><p class="-mt-3 text-center text-xs font-semibold text-muted">CPU (one core)</p></div>
+        <div><np-chart [options]="errorGauge()" [height]="170" label="Server error rate gauge" /><p class="-mt-3 text-center text-xs font-semibold text-muted">Server errors</p></div>
       </div>
-      <np-split-bars class="mt-3" [items]="split()" />
+    </section>
+
+    <section class="card mt-4 p-4 sm:p-5">
+      <h2 class="text-lg font-bold">Where does the time go?</h2>
+      <p class="text-sm text-muted">Last {{ splitRows().length }} requests. <b class="text-node">Blue</b> = your code, <b class="text-db">orange</b> = waiting for the database. Hover a bar for details.</p>
+      <np-chart class="mt-3" [options]="split()" [height]="250" label="Node.js versus database time for recent requests" />
+    </section>
+
+    <section class="card mt-4 p-4 sm:p-5">
+      <h2 class="text-lg font-bold">Traffic</h2>
+      <p class="text-sm text-muted">Requests and server errors every 5 seconds. Drag on the chart or the slider to zoom.</p>
+      <np-chart class="mt-3" [options]="traffic()" [height]="240" label="Requests and errors over time" />
     </section>
 
     <div class="mt-4 grid gap-4 2xl:grid-cols-2">
@@ -46,7 +60,7 @@ import { AlertCard, Kpi } from './widgets';
           <table class="w-full min-w-[620px] text-sm whitespace-nowrap">
             <thead class="border-b border-line text-left text-xs text-muted">
               <tr><th class="px-3 py-2 font-semibold">Time</th><th class="px-3 py-2 font-semibold">Request</th><th class="px-3 py-2 font-semibold">Status</th>
-                <th class="px-3 py-2 text-right font-semibold">TTFB</th><th class="px-3 py-2 text-right font-semibold">Node</th><th class="px-3 py-2 text-right font-semibold">DB</th><th class="px-3 py-2 font-semibold">Client</th></tr>
+                <th class="px-3 py-2 text-right font-semibold">Total</th><th class="px-3 py-2 text-right font-semibold">Code</th><th class="px-3 py-2 text-right font-semibold">DB</th><th class="px-3 py-2 font-semibold">Client</th></tr>
             </thead>
             <tbody>
               @for (r of recent(); track r.seq) {
@@ -95,9 +109,44 @@ export class TabOverview {
     return total ? pct((l.reduce((s, r) => s + r.dbMs, 0) / total) * 100) : '–';
   });
 
-  protected readonly split = computed<SplitItem[]>(() =>
+  // ── charts ─────────────────────────────────────────────────────────────
+  protected readonly loopGauge = computed(() => gauge(this.store.lastSample()?.loop.lagP99Ms ?? 0, 200, 'ms', 50, 150));
+  protected readonly cpuGauge = computed(() => gauge(this.store.lastSample()?.cpuPercent ?? 0, 100, '%', 70, 90));
+  protected readonly errorGauge = computed(() => gauge(this.errorValue(), 20, '%', 1, 5));
+
+  protected readonly splitRows = computed(() =>
     this.store.requests().slice(-60).map((r) => ({ label: `${r.method} ${r.route}`, node: r.nodeMs, db: r.dbMs, status: r.status })),
   );
+  protected readonly split = computed(() => splitChart(this.splitRows()));
+
+  protected readonly traffic = computed(() => {
+    const now = this.store.now();
+    const start = Math.floor((now - 180_000) / BUCKET_MS) * BUCKET_MS;
+    const total = new Map<number, number>();
+    const errors = new Map<number, number>();
+    for (let t = start; t <= now; t += BUCKET_MS) {
+      total.set(t, 0);
+      errors.set(t, 0);
+    }
+    for (const r of this.store.requests()) {
+      const b = Math.floor(r.ts / BUCKET_MS) * BUCKET_MS;
+      if (!total.has(b)) continue;
+      total.set(b, total.get(b)! + 1);
+      if (r.status >= 500) errors.set(b, errors.get(b)! + 1);
+    }
+    return timeChart(
+      [
+        { name: 'Requests', color: PALETTE[2]!, data: [...total], area: true },
+        { name: 'Server errors (5xx)', color: PALETTE[7]!, data: [...errors] },
+      ],
+      'count',
+      { zoom: true, minMax: 5 },
+    );
+  });
+
   protected readonly alerts = computed(() => this.store.alerts().slice(0, 6));
   protected readonly recent = computed(() => this.store.requests().slice(-25).reverse());
+
+  protected readonly nodeColor = NODE;
+  protected readonly dbColor = DB;
 }

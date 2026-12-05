@@ -1,4 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { latencyHeatmap, routeBars } from './chart-options';
+import { Chart } from './charts';
 import { ms } from './format';
 import { PulseStore } from './pulse-store';
 import { AlertCard } from './widgets';
@@ -8,9 +10,22 @@ type SortKey = 'p95' | 'count' | 'errors';
 
 @Component({
   selector: 'np-tab-routes',
-  imports: [AlertCard],
+  imports: [AlertCard, Chart],
   template: `
-    <section class="card p-4 sm:p-5">
+    <div class="grid gap-4 xl:grid-cols-2">
+      <section class="card min-w-0 p-4 sm:p-5">
+        <h2 class="text-lg font-bold">Slowest endpoints</h2>
+        <p class="text-sm text-muted">Average time per call, split into your code and the database. Hover for p95.</p>
+        <np-chart class="mt-3" [options]="routeChart()" [height]="chartHeight()" label="Slowest endpoints, Node.js versus database time" />
+      </section>
+      <section class="card min-w-0 p-4 sm:p-5">
+        <h2 class="text-lg font-bold">Response time map</h2>
+        <p class="text-sm text-muted">Busiest endpoints over the last 2 minutes. Darker = slower.</p>
+        <np-chart class="mt-3" [options]="heatmap()" [height]="chartHeight()" label="Average response time per endpoint over time" />
+      </section>
+    </div>
+
+    <section class="card mt-4 p-4 sm:p-5">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 class="text-lg font-bold">Slowest endpoints</h2>
@@ -115,6 +130,45 @@ export class TabRoutes {
   });
   protected readonly queries = computed(() => [...this.store.stats().queries].sort((a, b) => b.maxMs - a.maxMs).slice(0, 50));
   protected readonly alerts = computed(() => this.store.alerts().filter((a) => KINDS.has(a.kind)).slice(0, 8));
+
+  private readonly topRoutes = computed(() => [...this.store.stats().routes].sort((a, b) => b.p95TtfbMs - a.p95TtfbMs).slice(0, 10));
+  protected readonly chartHeight = computed(() => Math.max(220, 60 + this.topRoutes().length * 30));
+  protected readonly routeChart = computed(() =>
+    routeBars(this.topRoutes().map((r) => ({ label: `${r.method} ${r.route}`, node: r.avgNodeMs, db: r.avgDbMs, p95: r.p95TtfbMs, count: r.count }))),
+  );
+
+  /** Busiest 8 routes × 12 ten-second buckets → average response time. Built from the live request log. */
+  protected readonly heatmap = computed(() => {
+    const BUCKET = 10_000;
+    const now = this.store.now();
+    const start = Math.floor((now - 120_000) / BUCKET) * BUCKET;
+    const recent = this.store.requests().filter((r) => r.ts >= start);
+    const counts = new Map<string, number>();
+    for (const r of recent) counts.set(`${r.method} ${r.route}`, (counts.get(`${r.method} ${r.route}`) ?? 0) + 1);
+    const routes = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k]) => k);
+    const buckets: number[] = [];
+    for (let t = start; t <= now; t += BUCKET) buckets.push(t);
+    const sums = new Map<string, { s: number; n: number }>();
+    for (const r of recent) {
+      const y = routes.indexOf(`${r.method} ${r.route}`);
+      if (y < 0) continue;
+      const x = Math.floor((r.ts - start) / BUCKET);
+      const k = `${x}:${y}`;
+      const c = sums.get(k) ?? { s: 0, n: 0 };
+      c.s += r.ttfbMs;
+      c.n++;
+      sums.set(k, c);
+    }
+    const cells: Array<[number, number, number]> = [];
+    let max = 0;
+    for (const [k, c] of sums) {
+      const [x, y] = k.split(':').map(Number) as [number, number];
+      const avg = Math.round((c.s / c.n) * 10) / 10;
+      max = Math.max(max, avg);
+      cells.push([x, y, avg]);
+    }
+    return latencyHeatmap(routes, buckets, cells, max);
+  });
 
   protected share(node: number, db: number): number {
     const t = node + db;
