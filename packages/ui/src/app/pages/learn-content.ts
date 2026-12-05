@@ -20,15 +20,106 @@ export interface Lesson {
   see?: { text: string; tab: 'overview' | 'loop' | 'routes' | 'security' };
 }
 
+export interface Term {
+  term: string;
+  /** The one-word (or two-word) answer. */
+  word: string;
+  meaning: string;
+}
+
 export interface Chapter {
   id: string;
   title: string;
   icon: string;
   intro: string;
   lessons: Lesson[];
+  /** Glossary chapters show terms instead of lessons. */
+  terms?: Term[];
 }
 
 export const CHAPTERS: Chapter[] = [
+  {
+    id: 'computer',
+    title: 'Computer basics',
+    icon: 'cpu',
+    intro: 'The words you need before Node.js makes sense. Think of a computer as a restaurant.',
+    lessons: [
+      {
+        id: 'cpu',
+        q: 'What is a CPU?',
+        a: 'The chip that does the actual work — every calculation, every line of code that runs.',
+        analogy: 'The kitchen of the restaurant. Nothing gets cooked anywhere else.',
+        points: [
+          'Its speed is in GHz: billions of tiny steps per second.',
+          'It only understands machine code — not JavaScript. That is why Node.js needs V8.',
+        ],
+      },
+      {
+        id: 'core',
+        q: 'What is a core?',
+        a: 'One independent worker inside the CPU. A 4-core CPU can do 4 things at exactly the same time.',
+        analogy: 'The cooks in the kitchen. 4 cores = 4 cooks working side by side.',
+        points: [
+          'Laptops usually have 4–16 cores. Servers have 2 to 64 or more.',
+          'Check yours: Task Manager → Performance → CPU → Cores. In Node.js: os.cpus().length',
+        ],
+      },
+      {
+        id: 'thread',
+        q: 'What is a thread? And how is it different from a process?',
+        a: 'A thread is one line of work that a core follows, step by step. A process is a running app — it has its own memory and can contain many threads.',
+        analogy: 'The process is the restaurant. Each thread is one recipe being cooked inside it. Recipes in the same restaurant share the same fridge (memory).',
+        points: [
+          'A core runs one thread at a time and switches between threads very fast.',
+          'Threads in one process share memory. Separate processes do not.',
+        ],
+      },
+      {
+        id: 'ram-disk',
+        q: 'RAM vs disk?',
+        a: 'RAM is fast, short-term memory that is cleared when the app stops. The disk (SSD) is slower, long-term storage that keeps files.',
+        analogy: 'RAM is the counter where the cook works. The disk is the storeroom down the corridor.',
+        points: [
+          'Your running app\'s objects (the heap) live in RAM.',
+          'Reading from disk is much slower than RAM — that is why a file read counts as I/O.',
+        ],
+      },
+      {
+        id: 'io',
+        q: 'What does I/O mean?',
+        a: 'Input/Output: any work outside the CPU and RAM — reading a file, a network call, a database query.',
+        points: [
+          'CPU work: calculations, loops, building JSON.',
+          'I/O work: waiting for the disk, the network or the database.',
+          'Most APIs spend most of their time on I/O — waiting.',
+        ],
+        why: 'Node.js is built for I/O: it waits without wasting the CPU, so one process can serve many users.',
+      },
+      {
+        id: 'one-core',
+        q: 'Why does Node.js run my JavaScript on only one core?',
+        a: 'One thread is simple and safe: two parts of your code can never change the same data at the same moment. And because APIs mostly wait for I/O, one thread is usually enough.',
+        analogy: 'One very fast waiter who never waits at the kitchen door can serve a whole restaurant.',
+        points: [
+          'Node.js itself still uses other threads: libuv helpers for files and crypto, and V8\'s garbage collector.',
+          'On the dashboard, "CPU 100% (one core)" means your one JavaScript thread is fully busy.',
+        ],
+      },
+      {
+        id: 'all-cores',
+        q: 'How do I use all my cores?',
+        a: 'Run one copy of your app per core, or move heavy work to a worker thread.',
+        code: {
+          file: 'terminal',
+          code: "# one copy of the app per core (PM2)\npm2 start server.js -i max\n\n// or: heavy work on a helper thread\nconst { Worker } = require('node:worker_threads');\nnew Worker('./heavy-task.js');",
+        },
+        points: [
+          'Copies do not share memory — keep shared data in the database or Redis.',
+          'Each copy has its own event loop and its own memory.',
+        ],
+      },
+    ],
+  },
   {
     id: 'basics',
     title: 'Node.js basics',
@@ -63,6 +154,32 @@ export const CHAPTERS: Chapter[] = [
         ],
         code: { file: 'terminal', code: 'node server.js\nAPI running on port 3000    ← the process stays alive' },
         why: 'If there is nothing to wait for (no server, no timer), the process simply ends.',
+      },
+      {
+        id: 'v8',
+        q: 'What is the V8 engine?',
+        a: 'The part that turns your JavaScript into machine code the CPU can run. Google built it for Chrome; Node.js uses the same engine.',
+        analogy: 'A live translator. It translates your code while it runs, and remembers the sentences you repeat so it can say them faster next time.',
+        points: [
+          'JIT ("just in time"): it compiles your code while the app is running.',
+          'Code that runs often ("hot" code) gets optimised even more.',
+          'It also manages memory: the heap and garbage collection.',
+        ],
+      },
+      {
+        id: 'inside',
+        q: 'How does Node.js work inside — from start to end?',
+        a: 'Seven steps, from typing the command to sending the answer.',
+        steps: [
+          'You run node server.js → the operating system starts a new process and gives it memory.',
+          'Node.js starts V8 (to run JavaScript) and libuv (to talk to files and the network).',
+          'V8 compiles your file and runs it top to bottom: imports, app setup, app.listen(3000).',
+          'app.listen asks the operating system to open port 3000 and to tell Node when someone connects.',
+          'The event loop starts and sleeps — using no CPU — until the operating system says "a request arrived".',
+          'Your route runs on the JavaScript thread. It asks the database, and the loop goes back to serving others.',
+          'The database answers → the operating system wakes the loop → your code continues after await → the response is sent.',
+        ],
+        see: { text: 'Watch it in the live demo', tab: 'loop' },
       },
       {
         id: 'process',
@@ -173,7 +290,7 @@ export const CHAPTERS: Chapter[] = [
   {
     id: 'event-loop',
     title: 'How Node.js runs your code',
-    icon: 'cpu',
+    icon: 'activity',
     intro: 'One thread, the event loop, and why "blocking" is the #1 cause of slow APIs.',
     lessons: [
       {
@@ -345,6 +462,48 @@ export const CHAPTERS: Chapter[] = [
       },
     ],
   },
+  {
+    id: 'glossary',
+    title: 'Quick glossary — one-word answers',
+    icon: 'book',
+    intro: 'Every term from this page in one word, then one simple line.',
+    lessons: [],
+    terms: [
+      { term: 'CPU', word: 'The brain', meaning: 'The chip that runs every instruction.' },
+      { term: 'Core', word: 'One worker', meaning: 'A part of the CPU that can run one thing at a time.' },
+      { term: 'Thread', word: 'One line of work', meaning: 'Steps a core follows one after another.' },
+      { term: 'Process', word: 'A running app', meaning: 'Has its own memory, ID and event loop.' },
+      { term: 'RAM', word: 'Short-term memory', meaning: 'Fast, and cleared when the app stops.' },
+      { term: 'Disk', word: 'Storeroom', meaning: 'Slow, long-term storage for files.' },
+      { term: 'I/O', word: 'Waiting work', meaning: 'Disk, network or database — outside the CPU.' },
+      { term: 'Node.js', word: 'JavaScript runtime', meaning: 'Runs JavaScript outside the browser.' },
+      { term: 'V8', word: 'The JS engine', meaning: 'Turns JavaScript into machine code.' },
+      { term: 'JIT', word: 'Live compiling', meaning: 'Compiles code while it is running.' },
+      { term: 'libuv', word: 'The I/O helper', meaning: 'Talks to files and the network for Node.' },
+      { term: 'Thread pool', word: 'Helper team', meaning: '4 background threads for files, crypto and DNS.' },
+      { term: 'Event loop', word: 'The waiter', meaning: 'Runs the next ready piece of your code.' },
+      { term: 'Callback', word: '"Call me back"', meaning: 'A function that runs when the work is done.' },
+      { term: 'Promise', word: 'An IOU', meaning: 'A value that will arrive later.' },
+      { term: 'async / await', word: 'Wait, don\'t block', meaning: 'Pauses one function, never the server.' },
+      { term: 'Blocking', word: 'Holding the waiter', meaning: 'Code that stops everything else from running.' },
+      { term: 'Heap', word: 'Object storage', meaning: 'Where your objects, arrays and strings live.' },
+      { term: 'Garbage collection', word: 'The cleaner', meaning: 'Frees memory nobody uses anymore.' },
+      { term: 'Memory leak', word: 'Never cleaned', meaning: 'Memory that keeps growing until a crash.' },
+      { term: 'Port', word: 'Door number', meaning: 'Where a server waits for connections.' },
+      { term: 'npm', word: 'Package store', meaning: 'Downloads free code packages for you.' },
+      { term: 'node_modules', word: 'Downloaded packages', meaning: 'The code your project depends on.' },
+      { term: 'package-lock.json', word: 'Exact receipt', meaning: 'The exact versions that were installed.' },
+      { term: 'Middleware', word: 'Checkpoint', meaning: 'Runs before your route on every request.' },
+      { term: 'Worker thread', word: 'Extra helper', meaning: 'Runs heavy JavaScript off the main thread.' },
+      { term: 'Cluster / PM2 -i max', word: 'One copy per core', meaning: 'Uses all cores by running many processes.' },
+      { term: 'TTFB', word: 'First-answer time', meaning: 'Time until the server starts replying.' },
+      { term: 'Latency', word: 'Waiting time', meaning: 'How long one request takes.' },
+      { term: 'p95', word: 'Almost-worst time', meaning: '95% of requests are faster than this.' },
+      { term: 'Throughput', word: 'Requests per second', meaning: 'How much work the server finishes.' },
+      { term: 'N+1 query', word: 'Query in a loop', meaning: 'One query per row instead of one for all.' },
+    ],
+  },
 ];
 
 export const LESSON_COUNT = CHAPTERS.reduce((n, c) => n + c.lessons.length, 0);
+export const TERM_COUNT = CHAPTERS.reduce((n, c) => n + (c.terms?.length ?? 0), 0);

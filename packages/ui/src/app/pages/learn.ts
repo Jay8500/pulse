@@ -4,7 +4,7 @@ import { CodeBlock } from '../shared/code-block';
 import { EventLoopViz } from '../shared/event-loop-viz';
 import { Icon } from '../shared/icon';
 import { SiteFooter, SiteHeader } from '../shared/site-chrome';
-import { CHAPTERS, LESSON_COUNT } from './learn-content';
+import { CHAPTERS, LESSON_COUNT, TERM_COUNT } from './learn-content';
 
 /** pulse.spreadapps.in/learn — Node.js from zero, in simple English. */
 @Component({
@@ -19,8 +19,8 @@ import { CHAPTERS, LESSON_COUNT } from './learn-content';
         <div class="mx-auto max-w-6xl px-4 py-12 md:py-16">
           <p class="eyebrow">Learn Node.js</p>
           <h1 class="mt-2 max-w-3xl text-4xl leading-tight font-extrabold sm:text-5xl">Node.js from zero — <span class="text-brand">in simple English.</span></h1>
-          <p class="mt-4 max-w-2xl text-muted sm:text-lg">{{ lessonCount }} short answers to the questions every developer asks: what Node.js is, what npm install really does,
-            what the event loop is, and why APIs get slow. About 20 minutes from start to end.</p>
+          <p class="mt-4 max-w-2xl text-muted sm:text-lg">{{ lessonCount }} short answers to the questions every developer asks — what a CPU core is, what V8 does, what npm install really does,
+            what the event loop is and why APIs get slow — plus a {{ termCount }}-word glossary. About 25 minutes from start to end.</p>
           <div class="mt-6 flex flex-wrap gap-2">
             @for (c of chapters; track c.id; let i = $index) {
               <a [routerLink]="[]" [fragment]="c.id" class="chip hover:border-brand-3 hover:text-brand"><span class="text-brand">{{ i + 1 }}.</span> {{ c.title }}</a>
@@ -55,6 +55,19 @@ import { CHAPTERS, LESSON_COUNT } from './learn-content';
               </div>
               <p class="mt-2 text-muted">{{ c.intro }}</p>
 
+              @if (c.terms) {
+                <dl class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  @for (t of c.terms; track t.term) {
+                    <div class="card p-4">
+                      <dt class="flex flex-wrap items-baseline justify-between gap-2">
+                        <span class="font-mono text-sm font-bold text-ink">{{ t.term }}</span>
+                        <span class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-bold text-brand">{{ t.word }}</span>
+                      </dt>
+                      <dd class="mt-1.5 text-sm text-muted">{{ t.meaning }}</dd>
+                    </div>
+                  }
+                </dl>
+              }
               <div class="mt-6 space-y-4">
                 @for (l of c.lessons; track l.id) {
                   <article [id]="l.id" class="card scroll-mt-24 p-5 sm:p-6">
@@ -120,6 +133,7 @@ import { CHAPTERS, LESSON_COUNT } from './learn-content';
 export class Learn {
   protected readonly chapters = CHAPTERS;
   protected readonly lessonCount = LESSON_COUNT;
+  protected readonly termCount = TERM_COUNT;
 
   constructor() {
     // Opening /learn#event-loop directly: the lessons render after the router tries to scroll, so scroll once they exist.
