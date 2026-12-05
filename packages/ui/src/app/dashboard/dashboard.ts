@@ -33,7 +33,7 @@ const SCENARIOS: Array<{ id: Scenario; label: string; icon: string; tab: TabId }
   template: `
     <header class="sticky top-0 z-30 border-b border-line/70 bg-white/90 backdrop-blur">
       <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4">
-        <a routerLink="/" aria-label="Node Pulse home"><np-logo [size]="28" /></a>
+        <a routerLink="/" aria-label="Spread Pulse home"><np-logo [size]="28" /></a>
         <div class="flex items-center gap-2">
           <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold" [class]="modeView().cls">
             @if (store.mode() === 'live') {

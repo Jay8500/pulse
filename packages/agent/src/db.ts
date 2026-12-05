@@ -22,7 +22,7 @@ function startQuery(label: string, rawSql: string | undefined): QueryTimer {
       ended = true;
       if (ctx) endDb(ctx);
       const collector = peekCollector();
-      if (!collector) return; // nodePulse() never called → stay a no-op
+      if (!collector) return; // spreadPulse() never called → stay a no-op
       collector.recordQuery({
         label,
         durationMs: round1(nsToMs(now() - startNs)),
@@ -64,7 +64,7 @@ export async function trackQuery<T>(
 
 // ── node-postgres (pg) ─────────────────────────────────────────────────────
 
-const TRACKED = Symbol.for('@spreadapps/node-pulse:pg');
+const TRACKED = Symbol.for('spreadpulse:pg');
 
 type AnyFn = (...args: unknown[]) => unknown;
 interface Queryable {
@@ -147,7 +147,7 @@ function patchQuery(target: Queryable): void {
  */
 export function trackPg<T extends object>(poolOrClient: T): T {
   if (!isQueryable(poolOrClient)) {
-    throw new TypeError('node-pulse: trackPg() expects a pg Pool or Client');
+    throw new TypeError('spreadpulse: trackPg() expects a pg Pool or Client');
   }
   if (isPool(poolOrClient)) {
     if (!poolOrClient[TRACKED]) {

@@ -150,7 +150,7 @@ const [rates, weather] = await Promise.all([
 ]);
 
 // 3) Make DB time visible so it is not counted as Node time
-const { trackPg } = require('@spreadapps/node-pulse');
+const { trackPg } = require('spreadpulse');
 trackPg(pool);`,
   };
 }

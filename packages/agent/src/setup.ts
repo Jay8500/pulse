@@ -1,5 +1,5 @@
 /**
- * Source-code edits for `npx @spreadapps/node-pulse init`. Pure functions (string in → string out), so they are
+ * Source-code edits for `npx spreadpulse init`. Pure functions (string in → string out), so they are
  * easy to test and never touch the disk. They only edit when they are sure; otherwise they return a reason and the
  * CLI prints the manual line instead.
  */
@@ -18,7 +18,7 @@ export interface EditResult {
   afterLine?: number;
 }
 
-const PKG = '@spreadapps/node-pulse';
+const PKG = 'spreadpulse';
 
 export function detectStyle(src: string, file: string, pkgType?: string): ModuleStyle {
   if (/\.(ts|mts|mjs|tsx)$/i.test(file)) return 'esm';
@@ -93,7 +93,7 @@ const POOL_RE = new RegExp(`(?:const|let|var)\\s+${IDENT}${TYPE_ANN}\\s*=\\s*new
 
 const IMPORT_BLOCK = /^(?:import\s[\s\S]*?from\s*['"][^'"\n]+['"];?|import\s+['"][^'"\n]+['"];?|(?:const|let|var)\s+[^=\n]+=\s*require\(\s*['"][^'"\n]+['"]\s*\)[^\n]*)[ \t]*$/gm;
 
-/** Adds `names` to an existing node-pulse import, or inserts a new import after the last top import/require. */
+/** Adds `names` to an existing spreadpulse import, or inserts a new import after the last top import/require. */
 export function ensureImport(src: string, style: ModuleStyle, names: string[], before = src.length): { output: string; added: string[] } {
   const esmExisting = new RegExp(`import\\s*\\{([^}]*)\\}\\s*from\\s*['"]${PKG.replace('/', '\\/')}['"]`).exec(src);
   const cjsExisting = new RegExp(`\\{([^}]*)\\}\\s*=\\s*require\\(\\s*['"]${PKG.replace('/', '\\/')}['"]\\s*\\)`).exec(src);
@@ -128,9 +128,9 @@ export function ensureImport(src: string, style: ModuleStyle, names: string[], b
   return { output: src.slice(0, insertAt) + '\n' + line + src.slice(insertAt), added: [line] };
 }
 
-/** Adds the import and `<app>.use(nodePulse());` right after the Express app / Nest app is created. */
+/** Adds the import and `<app>.use(spreadPulse());` right after the Express app / Nest app is created. */
 export function addMiddleware(src: string, file: string, pkgType?: string): EditResult {
-  if (/\bnodePulse\s*\(/.test(src)) return { ok: true, output: src, added: [], reason: 'Node Pulse is already added to this file.' };
+  if (/\b(?:spreadPulse|nodePulse)\s*\(/.test(src)) return { ok: true, output: src, added: [], reason: 'Spread Pulse is already added to this file.' };
   const kind = detectServer(src);
   if (kind === 'http') {
     return { ok: false, output: src, added: [], reason: 'This file uses http.createServer. Wrap your handler instead: http.createServer(withPulse(handler)).' };
@@ -141,12 +141,12 @@ export function addMiddleware(src: string, file: string, pkgType?: string): Edit
   }
   const style = detectStyle(src, file, pkgType);
   const indent = indentOf(src, found.start);
-  const useLine = `${indent}${found.name}.use(nodePulse());`;
+  const useLine = `${indent}${found.name}.use(spreadPulse());`;
   const afterLine = lineNumber(src, found.end);
 
   // Insert the use() line first (positions after it don't matter), then the import above it.
   let output = src.slice(0, found.end) + '\n' + useLine + src.slice(found.end);
-  const imp = ensureImport(output, style, ['nodePulse'], found.start);
+  const imp = ensureImport(output, style, ['spreadPulse'], found.start);
   output = imp.output;
   return { ok: true, output, added: [...imp.added, useLine.trim()], afterLine };
 }

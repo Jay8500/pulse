@@ -1,5 +1,5 @@
 {
-  "name": "@spreadapps/node-pulse",
+  "name": "spreadpulse",
   "version": "0.2.0",
   "description": "Zero-dependency, offline-first Node.js pulse: event-loop lag, memory growth, TTFB split (Node vs DB) and security checks with plain-English fixes. By Spread Apps.",
   "type": "module",
@@ -7,7 +7,7 @@
   "module": "./dist/esm/index.js",
   "types": "./dist/cjs/index.d.ts",
   "bin": {
-    "node-pulse": "./dist/cjs/cli.js"
+    "spreadpulse": "./dist/cjs/cli.js"
   },
   "exports": {
     ".": {

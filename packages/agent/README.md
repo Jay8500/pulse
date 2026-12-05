@@ -1,4 +1,4 @@
-# @spreadapps/node-pulse
+# spreadpulse
 
 Zero-dependency, offline-first performance pulse for Node.js APIs. By Spread Apps.
 Runs 100% on your server — no cloud, no account, works air-gapped.
@@ -14,7 +14,7 @@ Runs 100% on your server — no cloud, no account, works air-gapped.
 In your project's root folder (where `package.json` is):
 
 ```bash
-npx @spreadapps/node-pulse init
+npx spreadpulse init
 ```
 
 It asks which file starts your server, shows the exact lines it will add, and only after you press **Y** it
@@ -24,16 +24,16 @@ without asking. Options: `--file <path>`, `--yes`, `--dry-run`, `--no-install`.
 ## Manual install
 
 ```bash
-npm install @spreadapps/node-pulse
+npm install spreadpulse
 ```
 
 ```js
 const express = require('express');            // or: import express from 'express'
 const { Pool } = require('pg');
-const { nodePulse, trackPg, trackQuery, getCorrelationId } = require('@spreadapps/node-pulse');
+const { spreadPulse, trackPg, trackQuery, getCorrelationId } = require('spreadpulse');
 
 const app = express();
-app.use(nodePulse({ dbSlowThresholdMs: 100 })); // first, before your routes
+app.use(spreadPulse({ dbSlowThresholdMs: 100 })); // first, before your routes
 
 const pool = trackPg(new Pool());               // 1 line: every pg query is timed
 
@@ -62,7 +62,7 @@ When your app starts, the agent opens a local dashboard on **http://localhost:43
 **Remote access** (e.g. viewing an office server from your laptop) requires a secret:
 
 ```js
-app.use(nodePulse({ secret: process.env.PULSE_SECRET, allowIps: ['10.0.0.0/24'] }));
+app.use(spreadPulse({ secret: process.env.PULSE_SECRET, allowIps: ['10.0.0.0/24'] }));
 // open http://<server-ip>:4321/dashboard?token=<secret>  → signs in with an HttpOnly cookie
 ```
 
@@ -96,6 +96,6 @@ The agent passively reads the response headers and status codes your app already
 | `sampleIntervalMs` | `1000` | Loop / memory / CPU sampling interval |
 | `serverTiming` | `true` | Add the `Server-Timing` header |
 | `correlationHeader` | `x-request-id` | Header to read / echo the correlation id |
-| `enabled` | `true` | `false` (or env `NODE_PULSE=off`) makes it a no-op |
+| `enabled` | `true` | `false` (or env `SPREAD_PULSE=off`) makes it a no-op |
 
 License: MIT · https://pulse.spreadapps.in

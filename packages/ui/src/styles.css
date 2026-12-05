@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* Node Pulse: white + teal (Spread Apps colours). System fonts only — the dashboard also runs offline / air-gapped. */
+/* Spread Pulse: white + teal (Spread Apps colours). System fonts only — the dashboard also runs offline / air-gapped. */
 @theme {
   --color-brand: #0d9488;
   --color-brand-2: #14b8a6;

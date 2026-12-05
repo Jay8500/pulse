@@ -1,6 +1,6 @@
 {
-  "name": "Node Pulse by Spread Apps",
-  "short_name": "Node Pulse",
+  "name": "Spread Pulse by Spread Apps",
+  "short_name": "Spread Pulse",
   "description": "See why your Node.js API is slow — event loop, memory, database time and security, explained in plain English.",
   "start_url": "/dashboard",
   "scope": "/",

@@ -13,7 +13,7 @@ import { CODE, EXAMPLE_ALERT, FAQ, FEATURES, PRIVACY, STEPS, STEPS_CLI } from '.
   template: `
     <header class="sticky top-0 z-30 border-b border-line/70 bg-white/85 backdrop-blur">
       <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-        <a href="#top" aria-label="Node Pulse home"><np-logo [size]="30" /></a>
+        <a href="#top" aria-label="Spread Pulse home"><np-logo [size]="30" /></a>
         <div class="hidden items-center gap-6 text-sm font-semibold text-muted md:flex">
           <a href="#how" class="hover:text-brand">How to use</a>
           <a href="#features" class="hover:text-brand">Features</a>
@@ -40,7 +40,7 @@ import { CODE, EXAMPLE_ALERT, FAQ, FEATURES, PRIVACY, STEPS, STEPS_CLI } from '.
               Find out why your <span class="bg-gradient-to-r from-brand to-brand-3 bg-clip-text text-transparent">Node.js API is slow.</span>
             </h1>
             <p class="mt-5 max-w-xl text-base text-muted sm:text-lg">
-              Add one line of code. Node Pulse shows <b class="text-ink">what is slow</b>, <b class="text-ink">why</b>,
+              Add one line of code. Spread Pulse shows <b class="text-ink">what is slow</b>, <b class="text-ink">why</b>,
               and <b class="text-ink">the code to fix it</b> — in simple English.
             </p>
             <div class="mt-7 flex flex-wrap gap-3">

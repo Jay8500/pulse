@@ -32,7 +32,7 @@ const CHECK_HELP: Record<string, string> = {
   template: `
     <section>
       <h2 class="text-lg font-bold">Security checklist</h2>
-      <p class="text-sm text-muted">Checked from the response headers your API already sends. Node Pulse never sends traffic or reads request bodies.</p>
+      <p class="text-sm text-muted">Checked from the response headers your API already sends. Spread Pulse never sends traffic or reads request bodies.</p>
       <div class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         @for (c of checks(); track c.id) {
           <article class="card p-4">

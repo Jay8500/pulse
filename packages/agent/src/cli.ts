@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * npx @spreadapps/node-pulse init
+ * npx spreadpulse init
  *
  * Run in your project's root folder. Asks which file starts your server, shows exactly what it will add,
  * installs the package and adds one line — only after you say yes. Never edits anything silently.
@@ -13,7 +13,7 @@ import { createInterface } from 'node:readline';
 import { addMiddleware, addPgTracking, detectServer, usesPg, withEol, type EditResult } from './setup.js';
 import { VERSION } from './version.js';
 
-const PKG = '@spreadapps/node-pulse';
+const PKG = 'spreadpulse';
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'coverage', '.angular', '.next', '.nuxt', 'out', 'tmp', '.cache', 'public', 'www']);
 const CODE_FILE = /\.(c|m)?(j|t)s$/i;
 const TEST_FILE = /\.(test|spec)\.[cm]?[jt]s$/i;
@@ -54,9 +54,9 @@ function parseArgs(argv: string[]): Args {
 }
 
 function help(): void {
-  say(`${bold('Node Pulse')} ${dim('v' + VERSION)} — by Spread Apps`);
+  say(`${bold('Spread Pulse')} ${dim('v' + VERSION)} — by Spread Apps`);
   say();
-  say(`  ${teal('npx ' + PKG + ' init')}     set up Node Pulse in this project (asks before changing anything)`);
+  say(`  ${teal('npx ' + PKG + ' init')}     set up Spread Pulse in this project (asks before changing anything)`);
   say();
   say('  Options:');
   say('    --file <path>    the file that creates your server (skips the question)');
@@ -141,15 +141,15 @@ function preview(file: string, r: EditResult): void {
 
 function manualSteps(): void {
   say(`  Add these two lines to the file that creates your server, before your routes:`);
-  say(`  ${green("const { nodePulse } = require('" + PKG + "');")}   ${dim("// or: import { nodePulse } from '" + PKG + "'")}`);
-  say(`  ${green('app.use(nodePulse());')}`);
+  say(`  ${green("const { spreadPulse } = require('" + PKG + "');")}   ${dim("// or: import { spreadPulse } from '" + PKG + "'")}`);
+  say(`  ${green('app.use(spreadPulse());')}`);
 }
 
 // ── init ────────────────────────────────────────────────────────────────────
 async function init(args: Args): Promise<number> {
   const root = process.cwd();
   say();
-  say(`  ${teal('●')} ${bold('Node Pulse setup')} ${dim('v' + VERSION + ' · by Spread Apps')}`);
+  say(`  ${teal('●')} ${bold('Spread Pulse setup')} ${dim('v' + VERSION + ' · by Spread Apps')}`);
   say();
 
   const pkgPath = join(root, 'package.json');

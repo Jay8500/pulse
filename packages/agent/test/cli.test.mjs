@@ -22,10 +22,10 @@ app.listen(3000);
   assert.equal(r.ok, true);
   assert.equal(r.output, `const express = require('express');
 const cors = require('cors');
-const { nodePulse } = require('@spreadapps/node-pulse');
+const { spreadPulse } = require('spreadpulse');
 
 const app = express();
-app.use(nodePulse());
+app.use(spreadPulse());
 app.use(cors());
 app.get('/', (req, res) => res.send('hi'));
 app.listen(3000);
@@ -45,8 +45,8 @@ export function createApp() {
 `;
   const r = addMiddleware(src, 'src/app.ts');
   assert.equal(r.ok, true);
-  assert.match(r.output, /import helmet from 'helmet';\nimport \{ nodePulse \} from '@spreadapps\/node-pulse';\n/);
-  assert.match(r.output, /  const server: Express = express\(\);\n  server\.use\(nodePulse\(\)\);\n/);
+  assert.match(r.output, /import helmet from 'helmet';\nimport \{ spreadPulse \} from 'spreadpulse';\n/);
+  assert.match(r.output, /  const server: Express = express\(\);\n  server\.use\(spreadPulse\(\)\);\n/);
 });
 
 test('NestJS: multi-line NestFactory.create', () => {
@@ -63,8 +63,8 @@ bootstrap();
 `;
   const r = addMiddleware(src, 'src/main.ts');
   assert.equal(r.ok, true);
-  assert.match(r.output, /    cors: true,\n  \}\);\n  app\.use\(nodePulse\(\)\);\n  await app\.listen/);
-  assert.match(r.output, /from '\.\/app\.module';\nimport \{ nodePulse \} from '@spreadapps\/node-pulse';/);
+  assert.match(r.output, /    cors: true,\n  \}\);\n  app\.use\(spreadPulse\(\)\);\n  await app\.listen/);
+  assert.match(r.output, /from '\.\/app\.module';\nimport \{ spreadPulse \} from 'spreadpulse';/);
 });
 
 test('PostgreSQL: trackPg after a multi-line Pool, merged into the existing import', () => {
@@ -79,9 +79,9 @@ const app = express();
   src = addMiddleware(src, 'server.js').output;
   const r = addPgTracking(src, 'server.js');
   assert.equal(r.ok, true);
-  assert.match(r.output, /const \{ nodePulse, trackPg \} = require\('@spreadapps\/node-pulse'\);/);
+  assert.match(r.output, /const \{ spreadPulse, trackPg \} = require\('spreadpulse'\);/);
   assert.match(r.output, /  max: 10,\n\}\);\ntrackPg\(pool\);\n/);
-  assert.equal((r.output.match(/@spreadapps\/node-pulse/g) ?? []).length, 1, 'one import line, not two');
+  assert.equal((r.output.match(/spreadpulse/g) ?? []).length, 1, 'one import line, not two');
 });
 
 test('running twice changes nothing (idempotent)', () => {
@@ -108,26 +108,26 @@ test('helpers: style detection and paren matching', () => {
 });
 
 test('CLI end-to-end: --yes --file --no-install edits the file and keeps CRLF', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'np-init-'));
+  const dir = mkdtempSync(join(tmpdir(), 'sp-init-'));
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'demo-api', dependencies: { express: '^5.0.0' } }));
   mkdirSync(join(dir, 'src'));
   writeFileSync(join(dir, 'src', 'server.js'), "const express = require('express');\r\nconst app = express();\r\napp.listen(3000);\r\n");
   const res = spawnSync(process.execPath, [CLI, 'init', '--yes', '--file', 'src/server.js', '--no-install'], { cwd: dir, encoding: 'utf8' });
   assert.equal(res.status, 0, res.stdout + res.stderr);
   const out = readFileSync(join(dir, 'src', 'server.js'), 'utf8');
-  assert.equal(out, "const express = require('express');\r\nconst { nodePulse } = require('@spreadapps/node-pulse');\r\nconst app = express();\r\napp.use(nodePulse());\r\napp.listen(3000);\r\n");
+  assert.equal(out, "const express = require('express');\r\nconst { spreadPulse } = require('spreadpulse');\r\nconst app = express();\r\napp.use(spreadPulse());\r\napp.listen(3000);\r\n");
   assert.match(res.stdout, /Updated src\/server\.js/);
 });
 
 test('CLI: finds the server file itself and refuses files outside the project', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'np-init-'));
+  const dir = mkdtempSync(join(tmpdir(), 'sp-init-'));
   writeFileSync(join(dir, 'package.json'), '{"name":"x"}');
   writeFileSync(join(dir, 'app.js'), "const express = require('express');\nconst app = express();\n");
   const dry = spawnSync(process.execPath, [CLI, 'init', '--yes', '--no-install', '--dry-run'], { cwd: dir, encoding: 'utf8' });
   assert.equal(dry.status, 0);
   assert.match(dry.stdout, /app\.js/);
   assert.match(dry.stdout, /Dry run/);
-  assert.equal(readFileSync(join(dir, 'app.js'), 'utf8').includes('nodePulse'), false, 'dry run changes nothing');
+  assert.equal(readFileSync(join(dir, 'app.js'), 'utf8').includes('spreadPulse'), false, 'dry run changes nothing');
 
   const outside = spawnSync(process.execPath, [CLI, 'init', '--yes', '--no-install', '--file', '../etc/passwd'], { cwd: dir, encoding: 'utf8' });
   assert.equal(outside.status, 1);
@@ -135,7 +135,7 @@ test('CLI: finds the server file itself and refuses files outside the project', 
 });
 
 test('CLI: no package.json → clear message, exit 1', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'np-init-'));
+  const dir = mkdtempSync(join(tmpdir(), 'sp-init-'));
   const res = spawnSync(process.execPath, [CLI, 'init', '--yes'], { cwd: dir, encoding: 'utf8' });
   assert.equal(res.status, 1);
   assert.match(res.stdout, /root folder/);

@@ -33,7 +33,7 @@ const BASE_HEADERS: Record<string, string> = {
 };
 
 const log = (opts: ResolvedOptions, msg: string): void => {
-  if (!opts.silent) console.log(`[node-pulse] ${msg}`);
+  if (!opts.silent) console.log(`[spreadpulse] ${msg}`);
 };
 
 /** Starts the dashboard server once per process. Safe to call many times. */
@@ -68,7 +68,7 @@ function createPulseServer(collector: Collector, opts: ResolvedOptions, port: nu
     if (auth === 'denied') {
       failures.fail(ip);
       return sendText(res, 401, 'Unauthorized: open the dashboard with ?token=<your secret>', {
-        'WWW-Authenticate': 'Bearer realm="node-pulse"',
+        'WWW-Authenticate': 'Bearer realm="spreadpulse"',
       });
     }
     if (auth === 'login' && opts.secret) {

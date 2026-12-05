@@ -7,7 +7,7 @@
  * `Symbol.for()` returns the same symbol across every module instance (it's a process-wide registry),
  * so both copies find the same bag on `globalThis`.
  */
-const KEY = Symbol.for('@spreadapps/node-pulse');
+const KEY = Symbol.for('spreadpulse');
 
 type Bag = Record<string, unknown>;
 

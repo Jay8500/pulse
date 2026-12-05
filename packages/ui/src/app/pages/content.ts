@@ -1,14 +1,14 @@
 /** All copy for pulse.spreadapps.in. Rule: short sentences, simple words, one idea per line. */
 
 export const STEPS = [
-  { icon: 'package', title: 'Install', text: 'Add it to your Node.js project.', code: 'npm install @spreadapps/node-pulse', file: 'terminal' },
-  { icon: 'plug', title: 'Add one line', text: 'Put it before your routes.', code: 'app.use(nodePulse());', file: 'server.js' },
+  { icon: 'package', title: 'Install', text: 'Add it to your Node.js project.', code: 'npm install spreadpulse', file: 'terminal' },
+  { icon: 'plug', title: 'Add one line', text: 'Put it before your routes.', code: 'app.use(spreadPulse());', file: 'server.js' },
   { icon: 'monitor', title: 'Open the dashboard', text: 'Run your app and open this link.', code: 'http://localhost:4321/dashboard', file: 'browser' },
 ];
 
-/** Steps once `npx @spreadapps/node-pulse init` is on npm (v0.2.0+) — shown when SITE.cliReady is true. */
+/** Steps once `npx spreadpulse init` is on npm (v0.2.0+) — shown when SITE.cliReady is true. */
 export const STEPS_CLI = [
-  { icon: 'terminal', title: 'Run one command', text: 'In your project folder (where package.json is).', code: 'npx @spreadapps/node-pulse init', file: 'terminal' },
+  { icon: 'terminal', title: 'Run one command', text: 'In your project folder (where package.json is).', code: 'npx spreadpulse init', file: 'terminal' },
   {
     icon: 'check',
     title: 'Answer 2 questions',
@@ -47,10 +47,10 @@ export const CODE = [
     label: 'Express',
     file: 'server.js',
     code: `const express = require('express');
-const { nodePulse } = require('@spreadapps/node-pulse');
+const { spreadPulse } = require('spreadpulse');
 
 const app = express();
-app.use(nodePulse());   // add this first
+app.use(spreadPulse());   // add this first
 
 app.listen(3000);
 // Dashboard: http://localhost:4321/dashboard`,
@@ -60,7 +60,7 @@ app.listen(3000);
     label: 'PostgreSQL',
     file: 'db.js',
     code: `const { Pool } = require('pg');
-const { trackPg } = require('@spreadapps/node-pulse');
+const { trackPg } = require('spreadpulse');
 
 // Every query is now timed
 const pool = trackPg(new Pool());`,
@@ -69,7 +69,7 @@ const pool = trackPg(new Pool());`,
     id: 'any-db',
     label: 'Any database',
     file: 'users.js',
-    code: `const { trackQuery } = require('@spreadapps/node-pulse');
+    code: `const { trackQuery } = require('spreadpulse');
 
 // Wrap any database call: Prisma, MongoDB, MySQL, Redis...
 const users = await trackQuery('get users', () =>
@@ -80,10 +80,10 @@ const users = await trackQuery('get users', () =>
     id: 'nest',
     label: 'NestJS',
     file: 'main.ts',
-    code: `import { nodePulse } from '@spreadapps/node-pulse';
+    code: `import { spreadPulse } from 'spreadpulse';
 
 const app = await NestFactory.create(AppModule);
-app.use(nodePulse());
+app.use(spreadPulse());
 await app.listen(3000);`,
   },
 ];
@@ -104,8 +104,8 @@ export const FAQ = [
   },
   {
     q: 'Can I use it in production?',
-    a: 'Yes. The dashboard opens only on the server itself. To open it from another computer, set a password: nodePulse({ secret: "your-long-secret" }).',
+    a: 'Yes. The dashboard opens only on the server itself. To open it from another computer, set a password: spreadPulse({ secret: "your-long-secret" }).',
   },
-  { q: 'Can I change the limits?', a: 'Yes. Example: nodePulse({ slowRequestMs: 300 }). All options are listed on the npm page.' },
+  { q: 'Can I change the limits?', a: 'Yes. Example: spreadPulse({ slowRequestMs: 300 }). All options are listed on the npm page.' },
   { q: 'Is it free?', a: 'Yes. Free and open source (MIT licence).' },
 ];

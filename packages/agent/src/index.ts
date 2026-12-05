@@ -1,10 +1,12 @@
 /**
- * @spreadapps/node-pulse — zero-dependency, offline-first Node.js pulse. By Spread Apps.
+ * spreadpulse — zero-dependency, offline-first Node.js pulse. By Spread Apps.
  *
- *   import { nodePulse, trackPg, trackQuery, getCorrelationId } from '@spreadapps/node-pulse';
- *   app.use(nodePulse({ dbSlowThresholdMs: 100 }));
+ *   import { spreadPulse, trackPg, trackQuery, getCorrelationId } from 'spreadpulse';
+ *   app.use(spreadPulse({ dbSlowThresholdMs: 100 }));
  */
-export { closePulse, nodePulse, withPulse } from './middleware.js';
+export { closePulse, spreadPulse, withPulse } from './middleware.js';
+/** @deprecated old name from @spreadapps/node-pulse 0.1 — same function as spreadPulse. */
+export { spreadPulse as nodePulse } from './middleware.js';
 export { dashboardReady } from './server.js';
 export type { DashboardInfo } from './server.js';
 export { VERSION } from './version.js';

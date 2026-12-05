@@ -1,5 +1,5 @@
-/** Options accepted by `nodePulse(options)`. Every field is optional. */
-export interface NodePulseOptions {
+/** Options accepted by `spreadPulse(options)`. Every field is optional. */
+export interface SpreadPulseOptions {
   /** Port of the local dashboard + SSE server. Default `4321`. `false` = no server (metrics still collected). `0` = random port. */
   port?: number | false;
   /**
@@ -33,9 +33,12 @@ export interface NodePulseOptions {
   serverTiming?: boolean;
   /** Header used to read/echo the correlation id. Default `x-request-id`. */
   correlationHeader?: string;
-  /** `false` turns the agent into a no-op. Default `true` unless env `NODE_PULSE=off`. */
+  /** `false` turns the agent into a no-op. Default `true` unless env `SPREAD_PULSE=off`. */
   enabled?: boolean;
 }
+
+/** @deprecated old name (package was @spreadapps/node-pulse) — use SpreadPulseOptions. */
+export type NodePulseOptions = SpreadPulseOptions;
 
 export interface ResolvedOptions {
   port: number | false;

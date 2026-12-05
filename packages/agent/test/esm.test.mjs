@@ -4,7 +4,7 @@ import http from 'node:http';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import {
-  nodePulse,
+  spreadPulse,
   trackQuery,
   trackPg,
   getCorrelationId,
@@ -12,10 +12,10 @@ import {
   RingBuffer,
   normalizePath,
   sanitizeSql,
-} from '@spreadapps/node-pulse';
+} from 'spreadpulse';
 
 // Long interval: tests call sampleNow() themselves.
-const pulse = nodePulse({ sampleIntervalMs: 60_000, slowRequestMs: 10_000, port: false, audit: false });
+const pulse = spreadPulse({ sampleIntervalMs: 60_000, slowRequestMs: 10_000, port: false, audit: false });
 const collector = getCollector();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -144,7 +144,7 @@ test('event loop block is detected with a plain-English alert', async () => {
 
 test('ESM and CJS copies share one collector', () => {
   const require = createRequire(import.meta.url);
-  const cjs = require('@spreadapps/node-pulse');
+  const cjs = require('spreadpulse');
   assert.equal(cjs.getCollector(), collector);
 });
 

@@ -101,7 +101,7 @@ export function sendJson(res: ServerResponse, status: number, body: unknown): vo
 export function fallbackPage(nonce: string): string {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Node Pulse · Spread Apps</title>
+<title>Spread Pulse · Spread Apps</title>
 <style>
 body{font:14px/1.5 system-ui,sans-serif;margin:0;background:#0b1020;color:#e5e7eb}
 header{padding:16px 20px;border-bottom:1px solid #1f2937;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
@@ -111,7 +111,7 @@ h1{font-size:18px;margin:0}small{color:#9ca3af}main{padding:16px 20px;display:gr
 .alert.critical{border-color:#ef4444}.alert.info{border-color:#3b82f6}pre{white-space:pre-wrap;background:#030712;padding:10px;border-radius:6px;overflow:auto;font-size:12px}
 table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:4px 8px;border-bottom:1px solid #1f2937}
 </style></head><body>
-<header><h1>Node Pulse</h1><small id="status">connecting…</small><small>Full dashboard not built — run <code>npm run build</code> in the node-pulse repo.</small></header>
+<header><h1>Spread Pulse</h1><small id="status">connecting…</small><small>Full dashboard not built — run <code>npm run build</code> in the spreadpulse repo.</small></header>
 <main>
 <div class="stats">
 <div class="stat"><small>Event loop p99</small><b id="lag">–</b></div>

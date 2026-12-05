@@ -1,15 +1,15 @@
-# Node Pulse by Spread Apps
+# Spread Pulse by Spread Apps
 
 **See why your Node.js API is slow — in plain English.**
-Add one line to your Express app. Node Pulse shows whether time goes to your code or your database, catches a blocked
+Add one line to your Express app. Spread Pulse shows whether time goes to your code or your database, catches a blocked
 event loop, memory leaks and security mistakes, and gives you the code to fix each one. Runs 100% on your own server.
 
 - Website & live demo: **https://pulse.spreadapps.in**
-- npm package: [`@spreadapps/node-pulse`](packages/agent) (zero dependencies, Node.js 18+, ESM + CommonJS)
+- npm package: [`spreadpulse`](packages/agent) (zero dependencies, Node.js 18+, ESM + CommonJS)
 
 ```js
-const { nodePulse } = require('@spreadapps/node-pulse');
-app.use(nodePulse());            // then open http://localhost:4321/dashboard
+const { spreadPulse } = require('spreadpulse');
+app.use(spreadPulse());            // then open http://localhost:4321/dashboard
 ```
 
 ## Repository

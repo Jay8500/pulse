@@ -16,7 +16,7 @@ export function safeEqual(a: string, b: string): boolean {
 
 /** Cookie value derived from the secret — the raw secret is never stored in the browser. */
 export function sessionValue(secret: string): string {
-  return createHmac('sha256', secret).update('node-pulse-dashboard-session-v1').digest('base64url');
+  return createHmac('sha256', secret).update('spreadpulse-dashboard-session-v1').digest('base64url');
 }
 
 function readCookie(req: IncomingMessage, name: string): string | undefined {

@@ -7,7 +7,7 @@ import { createContext, dbWallMs, storage, type RequestContext } from './context
 import { resolveOptions } from './options.js';
 import { pathOf, resolveRoute } from './route.js';
 import { now, nsToMs, round1 } from './time.js';
-import type { NodePulseOptions, ResolvedOptions } from './types.js';
+import type { SpreadPulseOptions, ResolvedOptions } from './types.js';
 
 export type NextFn = (err?: unknown) => void;
 export type PulseMiddleware = (req: IncomingMessage, res: ServerResponse, next?: NextFn) => void;
@@ -15,15 +15,15 @@ export type PulseMiddleware = (req: IncomingMessage, res: ServerResponse, next?:
 /**
  * Express / Connect / plain-http middleware.
  *
- *   app.use(nodePulse());            // first middleware, before routes
+ *   app.use(spreadPulse());            // first middleware, before routes
  *
  * Per request it only: reads the clock, picks a correlation id, wraps `res.writeHead` once, and runs
  * the rest of the chain inside AsyncLocalStorage. Everything else happens after the response is sent.
  */
-export function nodePulse(options: NodePulseOptions = {}): PulseMiddleware {
+export function spreadPulse(options: SpreadPulseOptions = {}): PulseMiddleware {
   const opts = resolveOptions(options);
   if (!opts.enabled) {
-    return function nodePulseDisabled(_req, _res, next) {
+    return function spreadPulseDisabled(_req, _res, next) {
       next?.();
     };
   }
@@ -31,7 +31,7 @@ export function nodePulse(options: NodePulseOptions = {}): PulseMiddleware {
   collector.start();
   startPulseServer(collector, collector.options); // first call's options win, like the collector
 
-  return function nodePulseMiddleware(req, res, next) {
+  return function spreadPulseMiddleware(req, res, next) {
     const ctx = createContext(req, opts.correlationHeader);
     if (!res.headersSent) res.setHeader(opts.correlationHeader, ctx.id);
     instrument(req, res, ctx, opts, collector);
@@ -41,7 +41,7 @@ export function nodePulse(options: NodePulseOptions = {}): PulseMiddleware {
 
 /**
  * Stops sampling, closes the dashboard and forgets all collected data.
- * Use it in tests or graceful shutdown; a later `nodePulse()` starts fresh.
+ * Use it in tests or graceful shutdown; a later `spreadPulse()` starts fresh.
  */
 export async function closePulse(): Promise<void> {
   peekCollector()?.stop();
@@ -52,9 +52,9 @@ export async function closePulse(): Promise<void> {
 /** For plain `node:http` servers: `http.createServer(withPulse((req, res) => { ... }))`. */
 export function withPulse<Req extends IncomingMessage, Res extends ServerResponse>(
   handler: (req: Req, res: Res) => void,
-  options?: NodePulseOptions,
+  options?: SpreadPulseOptions,
 ): (req: Req, res: Res) => void {
-  const middleware = nodePulse(options);
+  const middleware = spreadPulse(options);
   return (req, res) => middleware(req, res, () => handler(req, res));
 }
 

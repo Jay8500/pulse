@@ -4,7 +4,7 @@ import http from 'node:http';
 import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
-import { nodePulse, dashboardReady, closePulse, getCollector, VERSION } from '@spreadapps/node-pulse';
+import { spreadPulse, dashboardReady, closePulse, getCollector, VERSION } from 'spreadpulse';
 // internal helpers, tested directly
 import { ipMatches, isIpAllowed, isLocalHostHeader, normalizeIp, allowsRemote } from '../dist/esm/net.js';
 import { safeJoin } from '../dist/esm/static.js';
@@ -12,9 +12,9 @@ import { safeJoin } from '../dist/esm/static.js';
 const SECRET = 'test-secret-0123456789';
 const BEARER = { authorization: `Bearer ${SECRET}` };
 // uiDir points nowhere so these tests always exercise the built-in fallback page, built UI or not.
-const pulse = nodePulse({
+const pulse = spreadPulse({
   port: 0, secret: SECRET, silent: true, sampleIntervalMs: 60_000, slowRequestMs: 10_000,
-  uiDir: join(tmpdir(), 'node-pulse-no-ui-here'),
+  uiDir: join(tmpdir(), 'spreadpulse-no-ui-here'),
 });
 const info = await dashboardReady();
 const dash = `http://127.0.0.1:${info.port}`;
@@ -101,7 +101,7 @@ test('?token= signs in with an HttpOnly cookie and strips the token from the URL
   const page = await fetch(`${dash}/dashboard`, { headers: { cookie: cookie.split(';')[0] } });
   assert.equal(page.status, 200);
   assert.match(page.headers.get('content-security-policy'), /script-src 'nonce-/);
-  assert.match(await page.text(), /Node Pulse/);
+  assert.match(await page.text(), /Spread Pulse/);
 });
 
 test('/api/stats returns aggregates only (no event log)', async () => {

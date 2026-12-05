@@ -28,7 +28,7 @@ jobs:
           cache: npm
       # Angular tooling needs Node 20+; on Node 18 install without running its install scripts.
       - run: npm ci --ignore-scripts
-      - run: npm run typecheck -w @spreadapps/node-pulse
+      - run: npm run typecheck -w spreadpulse
       - run: npm test
 
   build:
@@ -45,7 +45,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - name: Package contents (dry run)
-        run: npm pack -w @spreadapps/node-pulse --dry-run
+        run: npm pack -w spreadpulse --dry-run
       - name: No runtime dependencies
         run: node -e "const p=require('./packages/agent/package.json'); if (Object.keys(p.dependencies||{}).length) { console.error('agent must have zero dependencies'); process.exit(1) }"
 

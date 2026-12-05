@@ -369,12 +369,12 @@ const KEY = 'collector';
  */
 export function getCollector(options?: ResolvedOptions): Collector {
   return shared(KEY, () => {
-    if (!options) throw new Error('node-pulse: call nodePulse() before getCollector()');
+    if (!options) throw new Error('spreadpulse: call spreadPulse() before getCollector()');
     return new Collector(options);
   });
 }
 
-/** The collector if `nodePulse()` has been called, else undefined (DB hooks stay no-ops). */
+/** The collector if `spreadPulse()` has been called, else undefined (DB hooks stay no-ops). */
 export function peekCollector(): Collector | undefined {
   return peekShared<Collector>(KEY);
 }

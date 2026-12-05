@@ -1,8 +1,8 @@
-// Node Pulse demo — an Express app with problems on purpose.
+// Spread Pulse demo — an Express app with problems on purpose.
 //   npm run demo            → insecure mode (no Helmet, X-Powered-By, no rate limits)
 //   npm run demo:secure     → same app with headers + rate limit, to see checks turn green
 import express from 'express';
-import { nodePulse, trackQuery, getCorrelationId, dashboardReady } from '@spreadapps/node-pulse';
+import { spreadPulse, trackQuery, getCorrelationId, dashboardReady } from 'spreadpulse';
 
 const PORT = Number(process.env.PORT ?? 3000);
 const SECURE = process.argv.includes('--secure') || process.env.SECURE === '1';
@@ -10,7 +10,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const clamp = (v, min, max, dflt) => Math.min(max, Math.max(min, Number.isFinite(Number(v)) ? Number(v) : dflt));
 
 const app = express();
-app.use(nodePulse({ dbSlowThresholdMs: 100, slowRequestMs: 250 })); // first middleware
+app.use(spreadPulse({ dbSlowThresholdMs: 100, slowRequestMs: 250 })); // first middleware
 
 // ── secure mode: what the advisor tells you to add ──────────────────────────
 function rateLimit({ windowMs, limit }) {
@@ -68,9 +68,9 @@ const LINKS = [
 
 app.get('/', (req, res) => {
   const items = LINKS.map(([href, text]) => `<li><a href="${href}">${href}</a> — ${text}</li>`).join('');
-  res.type('html').send(`<!doctype html><meta charset="utf-8"><title>Node Pulse demo</title>
+  res.type('html').send(`<!doctype html><meta charset="utf-8"><title>Spread Pulse demo</title>
 <body style="font:15px/1.6 system-ui;max-width:820px;margin:32px auto;padding:0 16px">
-<h1>Node Pulse demo ${SECURE ? '(secure mode)' : '(insecure on purpose)'}</h1>
+<h1>Spread Pulse demo ${SECURE ? '(secure mode)' : '(insecure on purpose)'}</h1>
 <p>Open the dashboard at <a href="http://localhost:4321/dashboard">http://localhost:4321/dashboard</a>, then click around.
 Open DevTools → Network → a request → <b>Timing</b> to see the Server-Timing split.</p><ul>${items}</ul></body>`);
 });

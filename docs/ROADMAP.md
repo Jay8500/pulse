@@ -1,4 +1,4 @@
-# Node Pulse — Roadmap (the one pending list)
+# Spread Pulse — Roadmap (the one pending list)
 
 ## Phase 1 — Agent core telemetry ✅
 - [x] Monorepo (npm workspaces), CLAUDE.md, TypeScript base config
@@ -29,7 +29,7 @@
 
 ## Phase 3 — UI (Angular 22 + Tailwind v4 PWA) ✅
 - [x] `/` docs portal (engine.spreadapps.in style, plain English), install tabs, compatibility, privacy, options, FAQ
-- [x] Node Pulse logo (heartbeat line into the Spread Apps node + heart), favicon, PWA icons (sharp-rendered)
+- [x] Spread Pulse logo (heartbeat line into the Spread Apps node + heart), favicon, PWA icons (sharp-rendered)
 - [x] `/dashboard` 4 tabs: Overview & TTFB split · Event loop & memory · Slow routes & queries · Security & traffic
 - [x] Live mode (SSE + `/api/stats` every 5 s, batched updates every 500 ms) and in-browser sandbox with 5 scenarios
 - [x] Sandbox alert texts imported from the agent's own advisor files (single source of truth)
@@ -43,10 +43,10 @@
 - [x] netlify.toml (SPA redirect, CSP, caching) + GitHub Actions CI (Node 18/20/22/24 + build + pack check)
 - [x] Netlify site + pulse.spreadapps.in (badge off)
 - [x] Auto-deploy: Netlify site linked to Jay8500/pulse (GitHub app, branch main) — like the other Spread Apps sites
-- [x] Published `@spreadapps/node-pulse@0.1.0` to npm (2026-12-05, by owner with 2FA)
+- [x] Published `spreadpulse@0.1.0` to npm (2026-12-05, by owner with 2FA)
 - [x] `SITE.onNpm = true` — "publishing soon" notes removed, site redeployed
 - Next release: bump `version` in packages/agent/package.json **and** `src/version.ts` (a test checks they match),
-  `npm run pack:check`, then `npm publish -w @spreadapps/node-pulse --access public`
+  `npm run pack:check`, then `npm publish -w spreadpulse --access public`
 - [ ] Later: npm trusted publishing from CI on version tags; add Pulse to spreadapps.in portfolio
 
 ## v0.2.0 — Interactive charts ✅ (publish pending)
@@ -56,8 +56,8 @@
 - [x] Routes: slowest-endpoints stacked bars, response-time heatmap (route × 10 s)
 - [x] Security: client-type and status-code donuts, apps bar chart, failed logins per IP
 - [x] Tooltip text from the API is HTML-escaped; validated palette; status = colour + word
-- [x] `npx @spreadapps/node-pulse init`: asks for the server file, previews lines, installs, adds nodePulse + trackPg (40 tests)
-- [ ] **Owner:** `npm publish -w @spreadapps/node-pulse --access public` (2FA)
+- [x] `npx spreadpulse init`: asks for the server file, previews lines, installs, adds spreadPulse + trackPg (40 tests)
+- [ ] **Owner:** `npm publish -w spreadpulse --access public` (2FA)
 - [ ] After publish: `SITE.cliReady = true` + version label 0.2.0 in packages/ui/src/app/shared/site.ts
 
 ## Later ideas

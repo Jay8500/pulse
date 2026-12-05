@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 
-/** Node Pulse mark: a heartbeat line running into the Spread Apps node with its heart (same family as Spread Engine). */
+/** Spread Pulse mark: a heartbeat line running into the Spread Apps node with its heart (same family as Spread Engine). */
 @Component({
   selector: 'np-mark',
   host: { class: 'inline-block shrink-0' },
@@ -27,7 +27,7 @@ export class PulseMark {
   readonly light = input(false);
 }
 
-/** Full logo: mark + "node pulse" wordmark (+ optional "by Spread Apps™"). */
+/** Full logo: mark + "spread pulse" wordmark (+ optional "by Spread Apps™"), like the Spread Engine logo. */
 @Component({
   selector: 'np-logo',
   imports: [PulseMark],
@@ -36,7 +36,7 @@ export class PulseMark {
     <np-mark [size]="size()" [light]="light()" />
     <span class="leading-none">
       <span class="block font-[family-name:var(--font-display)] font-extrabold tracking-tight" [style.font-size.px]="size() * 0.6" [class.text-white]="light()">
-        node<span [class]="light() ? 'text-brand-100' : 'text-brand'">pulse</span>
+        spread<span [class]="light() ? 'text-brand-100' : 'text-brand'">pulse</span>
       </span>
       @if (byline()) {
         <span class="mt-0.5 block text-[10px] font-semibold tracking-wide" [class]="light() ? 'text-brand-100' : 'text-muted'">by Spread Apps™</span>

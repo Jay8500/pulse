@@ -2,10 +2,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
-const pulse = require('@spreadapps/node-pulse');
+const pulse = require('spreadpulse');
 
 test('CJS build exposes the full API', () => {
-  for (const name of ['nodePulse', 'withPulse', 'trackQuery', 'trackPg', 'getCorrelationId', 'getCollector', 'RingBuffer']) {
+  for (const name of ['spreadPulse', 'withPulse', 'trackQuery', 'trackPg', 'getCorrelationId', 'getCollector', 'RingBuffer']) {
     assert.equal(typeof pulse[name], 'function', name);
   }
 });
@@ -26,7 +26,7 @@ test('withPulse works with a plain node:http server', async () => {
 });
 
 test('invalid options fail fast with a clear message', () => {
-  assert.throws(() => pulse.nodePulse({ port: 70000 }), /port/);
-  assert.throws(() => pulse.nodePulse({ secret: 'short' }), /secret/);
-  assert.throws(() => pulse.nodePulse({ allowIps: ['10.0.0.0/8'] }), /secret is required|"secret" is required/);
+  assert.throws(() => pulse.spreadPulse({ port: 70000 }), /port/);
+  assert.throws(() => pulse.spreadPulse({ secret: 'short' }), /secret/);
+  assert.throws(() => pulse.spreadPulse({ allowIps: ['10.0.0.0/8'] }), /secret is required|"secret" is required/);
 });
