@@ -48,6 +48,42 @@ jobs:
         run: npm pack -w @spreadapps/node-pulse --dry-run
       - name: No runtime dependencies
         run: node -e "const p=require('./packages/agent/package.json'); if (Object.keys(p.dependencies||{}).length) { console.error('agent must have zero dependencies'); process.exit(1) }"
+      - name: Keep the built site for the deploy job
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: packages/ui/dist
+          retention-days: 3
 
-# Deploys: Netlify builds pulse.spreadapps.in from netlify.toml on every push to main
-# (site linked to this repo in Netlify → Site configuration → Build & deploy).
+  # pulse.spreadapps.in — only after tests + build pass, only for pushes to main.
+  deploy:
+    name: Deploy pulse.spreadapps.in
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment:
+      name: production
+      url: https://pulse.spreadapps.in
+    env:
+      NETLIFY_SITE_ID: 283fc9c7-c9cf-422a-a753-c6d302736de5 # not a secret (it is in the site's public settings)
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4 # for netlify.toml (redirects + security headers)
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: packages/ui/dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy to Netlify (production)
+        run: |
+          if [ -z "$NETLIFY_AUTH_TOKEN" ]; then
+            echo "::warning::NETLIFY_AUTH_TOKEN secret is not set — skipping deploy. Add it in GitHub → Settings → Secrets and variables → Actions."
+            exit 0
+          fi
+          npx --yes netlify-cli@27.10.2 deploy --prod --no-build \
+            --filter @spreadapps/node-pulse-ui \
+            --dir packages/ui/dist \
+            --site "$NETLIFY_SITE_ID" \
+            --message "GitHub Actions ${GITHUB_SHA::7}"
