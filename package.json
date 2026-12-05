@@ -1,0 +1,19 @@
+{
+  "name": "node-pulse-monorepo",
+  "private": true,
+  "description": "Monorepo for @spreadapps/node-pulse (agent), its dashboard/docs UI and a demo server. By Spread Apps.",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "npm run build -w @spreadapps/node-pulse",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.2"
+  }
+}

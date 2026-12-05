@@ -1,0 +1,61 @@
+{
+  "name": "@spreadapps/node-pulse",
+  "version": "0.1.0",
+  "description": "Zero-dependency, offline-first Node.js pulse: event-loop lag, memory growth, TTFB split (Node vs DB) and security checks with plain-English fixes. By Spread Apps.",
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/cjs/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "build": "npm run clean && tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node scripts/post-build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test test/esm.test.mjs test/cjs.test.cjs"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.0"
+  },
+  "homepage": "https://pulse.spreadapps.in",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jay8500/pulse.git",
+    "directory": "packages/agent"
+  },
+  "bugs": "https://github.com/Jay8500/pulse/issues",
+  "keywords": [
+    "nodejs",
+    "performance",
+    "monitoring",
+    "event-loop",
+    "server-timing",
+    "ttfb",
+    "apm",
+    "offline",
+    "express",
+    "security"
+  ],
+  "author": "Spread Apps",
+  "license": "MIT"
+}
