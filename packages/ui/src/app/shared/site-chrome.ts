@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { GithubIcon } from './icon';
 import { PulseLogo } from './logo';
 import { Feedback } from './feedback';
+import { MoreFromApps } from './more-from-apps';
 import { SITE } from './site';
 
 /** Top bar shared by the home page and the Learn page. */
@@ -36,10 +37,11 @@ export class SiteHeader {
 /** Footer shared by the home page and the Learn page. */
 @Component({
   selector: 'np-site-footer',
-  imports: [RouterLink, PulseLogo, Feedback],
+  imports: [RouterLink, PulseLogo, Feedback, MoreFromApps],
   template: `
     <np-feedback product="Spread Pulse" [page]="page()" />
-    <div class="h-16"></div>
+    <np-more-apps current="pulse" />
+    <div class="h-10"></div>
     <footer class="border-t border-line">
       <div class="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 py-8 text-center text-sm text-muted sm:flex-row sm:justify-between sm:text-left">
         <np-logo [size]="26" />
