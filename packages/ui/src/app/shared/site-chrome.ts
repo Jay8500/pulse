@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { GithubIcon } from './icon';
 import { PulseLogo } from './logo';
+import { Feedback } from './feedback';
 import { SITE } from './site';
 
 /** Top bar shared by the home page and the Learn page. */
@@ -35,8 +36,10 @@ export class SiteHeader {
 /** Footer shared by the home page and the Learn page. */
 @Component({
   selector: 'np-site-footer',
-  imports: [RouterLink, PulseLogo],
+  imports: [RouterLink, PulseLogo, Feedback],
   template: `
+    <np-feedback product="Spread Pulse" [page]="page()" />
+    <div class="h-16"></div>
     <footer class="border-t border-line">
       <div class="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 py-8 text-center text-sm text-muted sm:flex-row sm:justify-between sm:text-left">
         <np-logo [size]="26" />
@@ -53,6 +56,8 @@ export class SiteHeader {
   `,
 })
 export class SiteFooter {
+  /** Page id sent with feedback, e.g. "home" or "learn". */
+  readonly page = input('home');
   protected readonly site = SITE;
   protected readonly year = new Date().getFullYear();
 }

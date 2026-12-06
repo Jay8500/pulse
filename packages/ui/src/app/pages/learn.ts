@@ -201,7 +201,7 @@ import { CHAPTERS, LESSON_COUNT, PATHS, TERM_COUNT } from './learn-content';
       </div>
     </main>
 
-    <np-site-footer />
+    <np-site-footer page="learn" />
   `,
 })
 export class Learn {
