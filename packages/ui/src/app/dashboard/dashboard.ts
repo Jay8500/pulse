@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit, computed, inject, input } from '@angular/
 import { Router, RouterLink } from '@angular/router';
 import { Icon } from '../shared/icon';
 import { PulseLogo } from '../shared/logo';
+import { MoreFromApps } from '../shared/more-from-apps';
 import { duration } from './format';
 import { PulseStore } from './pulse-store';
 import type { Scenario } from './sandbox';
@@ -29,11 +30,14 @@ const SCENARIOS: Array<{ id: Scenario; label: string; icon: string; tab: TabId }
 
 @Component({
   selector: 'np-dashboard',
-  imports: [RouterLink, Icon, PulseLogo, TabOverview, TabLoop, TabRoutes, TabSecurity],
+  imports: [RouterLink, Icon, PulseLogo, TabOverview, TabLoop, TabRoutes, TabSecurity, MoreFromApps],
   template: `
     <header class="sticky top-0 z-30 border-b border-line/70 bg-white/90 backdrop-blur">
       <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4">
-        <a routerLink="/" aria-label="Spread Pulse home"><np-logo [size]="28" /></a>
+        <div class="flex items-center gap-3">
+          <a routerLink="/" aria-label="Spread Pulse home"><np-logo [size]="28" /></a>
+          <a routerLink="/" class="btn btn-ghost btn-sm" aria-label="Back to the Spread Pulse home page"><svg lucideIcon="chevron-right" [size]="15" class="rotate-180" /> Home</a>
+        </div>
         <div class="flex items-center gap-2">
           <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold" [class]="modeView().cls">
             @if (store.mode() === 'live') {
@@ -110,6 +114,8 @@ const SCENARIOS: Array<{ id: Scenario; label: string; icon: string; tab: TabId }
           }
         </div>
       </main>
+      <np-more-apps current="pulse" />
+      <div class="h-12"></div>
     }
   `,
 })
