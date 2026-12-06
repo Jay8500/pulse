@@ -7,7 +7,7 @@ export const SITE = {
   onNpm: true,
   /** Show the one-command setup (`npx spreadpulse init`, v0.2.0+). */
   cliReady: true,
-  version: '0.2.0',
+  version: '0.2.1',
   pkg: 'spreadpulse',
   github: 'https://github.com/Jay8500/pulse',
   npm: 'https://www.npmjs.com/package/spreadpulse',
