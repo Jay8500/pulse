@@ -113,6 +113,29 @@ import { CHAPTERS, LESSON_COUNT, PATHS, TERM_COUNT } from './learn-content';
                     @if (l.analogy) {
                       <p class="mt-3 rounded-xl bg-brand-50 px-4 py-3 text-sm text-ink"><b>Think of it like this:</b> {{ l.analogy }}</p>
                     }
+                    @if (l.map) {
+                      <dl class="mt-4 overflow-hidden rounded-xl border border-line text-sm">
+                        @for (row of l.map; track row[0]; let last = $last) {
+                          <div class="grid grid-cols-[minmax(7rem,38%)_1fr] gap-3 px-4 py-2.5" [class.border-b]="!last" [class.border-line]="!last">
+                            <dt class="font-bold text-ink">{{ row[0] }}</dt>
+                            <dd class="text-slate-700">{{ row[1] }}</dd>
+                          </div>
+                        }
+                      </dl>
+                    }
+                    @if (l.whys) {
+                      <div class="mt-4 rounded-xl border border-line p-4">
+                        <p class="text-xs font-bold tracking-wide text-brand">ASK "WHY?" 5 TIMES</p>
+                        <ol class="mt-2 space-y-2 text-sm">
+                          @for (w of l.whys; track w; let wi = $index) {
+                            <li class="flex gap-3">
+                              <span class="grid size-6 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">{{ wi + 1 }}</span>
+                              <span class="text-slate-700"><b class="text-ink">{{ whyQ(w) }}</b> {{ whyA(w) }}</span>
+                            </li>
+                          }
+                        </ol>
+                      </div>
+                    }
                     @if (l.points) {
                       <ul class="mt-3 space-y-1.5 text-sm text-slate-700">
                         @for (p of l.points; track p) { <li class="flex gap-2"><svg lucideIcon="check" [size]="16" class="mt-0.5 text-brand" />{{ p }}</li> }
@@ -186,6 +209,16 @@ export class Learn {
   protected readonly lessonCount = LESSON_COUNT;
   protected readonly termCount = TERM_COUNT;
   protected readonly paths = PATHS;
+
+  /** "Why X? → because Y" → bold question, plain answer. */
+  protected whyQ(w: string): string {
+    return w.split('→')[0]!.trim();
+  }
+
+  protected whyA(w: string): string {
+    const i = w.indexOf('→');
+    return i === -1 ? '' : '→ ' + w.slice(i + 1).trim();
+  }
 
   protected chapterTitle(id: string): string {
     return CHAPTERS.find((c) => c.id === id)?.title ?? id;

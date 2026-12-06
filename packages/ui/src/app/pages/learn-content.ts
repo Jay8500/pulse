@@ -20,6 +20,10 @@ export interface Lesson {
   tryIt?: { code: string; file?: string; output: string; note?: string };
   /** Interview chapter: the one-liner to say. */
   say?: string;
+  /** Two-column "this = that" map (e.g. restaurant → Node.js). */
+  map?: Array<[string, string]>;
+  /** "Why? → because" chain, so readers never have to ask why five times. */
+  whys?: string[];
   /** Link into the live demo dashboard. */
   see?: { text: string; tab: 'overview' | 'loop' | 'routes' | 'security' };
 }
@@ -50,14 +54,14 @@ export const PATHS = [
     title: 'Not a developer?',
     text: 'Understand what Node.js is and the words people use.',
     time: '10 min',
-    chapters: ['computer', 'basics', 'glossary'],
+    chapters: ['computer', 'basics', 'versions', 'glossary'],
   },
   {
     icon: 'book',
     title: 'New to Node.js?',
     text: 'Read every chapter in order and try the hands-on boxes.',
     time: '30 min',
-    chapters: ['computer', 'basics', 'npm', 'event-loop', 'memory', 'request', 'five-whys'],
+    chapters: ['computer', 'basics', 'npm', 'versions', 'event-loop', 'memory', 'request', 'five-whys'],
   },
   {
     icon: 'sparkles',
@@ -187,6 +191,13 @@ export const CHAPTERS: Chapter[] = [
      │
   Windows / Linux / macOS`,
         why: 'You use one language — JavaScript — for the Angular frontend and the API backend.',
+        whys: [
+          'Why does Node.js exist? → To run JavaScript on servers, not only in browsers.',
+          'Why JavaScript on servers? → One language for the frontend and the backend.',
+          'Why is it fast? → V8 turns JavaScript into machine code.',
+          'Why can one process serve many users? → It never sits waiting for the database or network.',
+          'Why does that matter? → Fewer servers, lower cost, faster APIs.',
+        ],
         tryIt: {
           code: `node -v\nnode -e "console.log('Hello from Node.js')"`,
           output: 'v22.12.0              ← your Node.js version\nHello from Node.js    ← JavaScript ran without any browser',
@@ -234,6 +245,7 @@ export const CHAPTERS: Chapter[] = [
         id: 'process',
         q: 'What is a process? If I run two servers, do they share one event loop?',
         a: 'A process is one running copy of a program. Each one has its own memory, its own ID (PID) and its own event loop. Two servers = two processes = two separate event loops.',
+        analogy: 'Two restaurants, each with its own waiter. If one waiter is stuck, the other restaurant keeps serving.',
         diagram: `Your computer (Node.js installed once)
 │
 ├── Process 1   app-a/server   own event loop · own memory · port 3000
@@ -351,15 +363,111 @@ demo/
     ],
   },
   {
+    id: 'versions',
+    title: 'Node.js versions — which one to use?',
+    icon: 'layers',
+    intro: 'What LTS means, which version to install today, and how to switch between versions. (Updated December 2026.)',
+    lessons: [
+      {
+        id: 'version-numbers',
+        q: 'What do the numbers in v26.3.1 mean?',
+        a: 'major.minor.patch. The first number is the one that matters most.',
+        map: [
+          ['26 — major', 'Big changes. Can break old code. Upgrade carefully.'],
+          ['3 — minor', 'New features. Your code keeps working.'],
+          ['1 — patch', 'Bug and security fixes. Always safe to update.'],
+        ],
+        tryIt: { code: 'node -v', output: 'v26.3.1     ← major 26, minor 3, patch 1' },
+      },
+      {
+        id: 'lts',
+        q: 'What is LTS?',
+        a: 'Long-Term Support: a Node.js version that gets bug and security fixes for about 2.5 years. It is the version companies trust in production.',
+        map: [
+          ['Current', 'The newest release. For trying new features — not for production.'],
+          ['Active LTS', 'Fully supported. ✅ Use this.'],
+          ['Maintenance LTS', 'Only important and security fixes. Fine, but plan to upgrade.'],
+          ['End-of-life (EOL)', 'No more fixes, not even security. ❌ Upgrade now.'],
+        ],
+        whys: [
+          'Why LTS? → It keeps getting bug and security fixes for years.',
+          'Why not the newest version? → New releases can still change, and some packages are not ready yet.',
+          'Why upgrade at all? → Old versions stop getting security fixes (end-of-life).',
+          'Why were even numbers special? → Until Node.js 26, only even versions (20, 22, 24, 26) became LTS.',
+          'Why is that changing? → From Node.js 27, every yearly release becomes LTS.',
+        ],
+      },
+      {
+        id: 'which-version',
+        q: 'Which version should I use today?',
+        a: 'Node.js 26 — the Active LTS — on your laptop, in CI and on the server.',
+        map: [
+          ['Node.js 26', '✅ Active LTS — use this (supported until April 2029)'],
+          ['Node.js 24', '🟡 Maintenance LTS — security fixes until 30 April 2028'],
+          ['Node.js 22', '🟠 Maintenance — ends 30 April 2027, upgrade soon'],
+          ['Node.js 25, 20, 18', '❌ End-of-life — no security fixes, upgrade now'],
+        ],
+        points: [
+          'Use the same major version for development, CI and production — "works on my machine" bugs disappear.',
+          'Starting a new project? Always pick the Active LTS.',
+          'Exact dates change: check nodejs.org → About → Previous Releases.',
+        ],
+      },
+      {
+        id: 'new-model',
+        q: 'What changes from Node.js 27?',
+        a: 'One big release per year: it comes out in April and becomes LTS in October.',
+        points: [
+          'No more "odd = short-lived, even = LTS" — every release becomes LTS.',
+          'Node.js 27 is the first one: Current from April 2027, LTS from October 2027.',
+          'Simple rule for you: install the newest LTS, upgrade once a year.',
+        ],
+      },
+      {
+        id: 'switch-version',
+        q: 'How do I switch between Node.js versions?',
+        a: 'Use a version manager: nvm-windows on Windows, nvm or fnm on macOS and Linux.',
+        tryIt: {
+          code: 'nvm install 26\nnvm use 26\nnode -v',
+          output: 'Now using node v26.3.1\nv26.3.1',
+          note: 'Pin the version for your team: put "26" in a file called .nvmrc, and add "engines": { "node": ">=26" } to package.json.',
+        },
+      },
+    ],
+  },
+  {
     id: 'event-loop',
     title: 'How Node.js runs your code',
     icon: 'activity',
     intro: 'One thread, the event loop, and why "blocking" is the #1 cause of slow APIs.',
     lessons: [
       {
+        id: 'restaurant',
+        q: 'The whole of Node.js as one restaurant',
+        a: 'Keep this picture in mind for the rest of this chapter. Every Node.js idea is one part of it.',
+        map: [
+          ['The restaurant', 'Your Node.js process'],
+          ['The one waiter', 'The one JavaScript thread (the event loop)'],
+          ['Tables / customers', 'Requests from users'],
+          ['Order slip', 'A callback or a promise'],
+          ['Kitchen cooks (4)', 'libuv thread pool — files, crypto, DNS'],
+          ['Outside suppliers', 'The operating system — network, database'],
+          ['"Order ready" bell', 'An event: "your data is ready"'],
+          ['Waiter cooking himself', 'Blocking code'],
+        ],
+      },
+      {
         id: 'single-thread',
         q: 'Node.js is "single-threaded". What does that mean?',
         a: 'Your JavaScript runs on one thread — only one piece of your code runs at any moment.',
+        analogy: 'One waiter for the whole restaurant. He does one thing at a time — takes one order, carries one plate — but he is very fast and never stands still.',
+        whys: [
+          'Why only one thread? → It is simple and safe: two pieces of code never change the same data at once.',
+          'Why is one enough? → APIs mostly wait for the database and network, not for the CPU.',
+          'Why doesn\'t waiting slow it down? → The waiting is done by the kitchen (libuv and the OS), not by the waiter.',
+          'Why can it still get slow? → If your code does heavy work, the waiter is busy and cannot serve anyone else.',
+          'Why should I care? → One slow route can make every user slow.',
+        ],
         points: [
           'Great for apps that mostly wait (database, files, network) — that is most APIs.',
           'Bad for heavy calculations — while one runs, everyone else waits.',
@@ -369,7 +477,14 @@ demo/
         id: 'event-loop',
         q: 'What is the event loop?',
         a: 'A loop that keeps asking "is anything ready?" — and then runs the code that was waiting for it.',
-        analogy: 'A restaurant with one waiter. He takes your order, gives it to the kitchen, and serves other tables while it cooks. He never stands at the kitchen door waiting.',
+        analogy: 'The waiter walks round the restaurant again and again. At each table he takes the order, gives the slip to the kitchen, and moves on. When the "order ready" bell rings, he picks up the plate and serves it. He never stands at the kitchen door waiting.',
+        steps: [
+          'A request arrives → the waiter takes the order (your route starts).',
+          'Your code asks the database → the slip goes to the kitchen.',
+          'The waiter moves on to other tables (other requests).',
+          'The database answers → the bell rings.',
+          'On his next round, the waiter serves the answer (your code after await runs).',
+        ],
         viz: true,
         why: 'One thread can serve thousands of users — as long as nobody holds the waiter.',
         see: { text: 'See event loop delay live', tab: 'loop' },
@@ -378,6 +493,14 @@ demo/
         id: 'blocking',
         q: 'Blocking vs non-blocking — what is the difference?',
         a: 'Blocking code makes the waiter stand still until it finishes. Non-blocking code hands the work off and keeps serving.',
+        analogy: 'Blocking = the waiter goes into the kitchen and cooks a big meal himself for one table. Every other table waits — even the ones that only asked for water.',
+        whys: [
+          'Why is my API slow for everyone at once? → The event loop is blocked.',
+          'Why is it blocked? → Some code runs for a long time without a break.',
+          'Why does that stop other requests? → There is only one waiter.',
+          'Why can\'t Node give that work to someone else? → It can, if you ask: async functions or worker threads.',
+          'Why not automatically? → Most code is quick, and extra threads add cost and complexity.',
+        ],
         code: {
           file: 'routes.js',
           code: "// ❌ Blocking: every user waits while the file is read\nconst data = fs.readFileSync('big.csv');\n\n// ✅ Non-blocking: other requests run meanwhile\nconst data = await fs.promises.readFile('big.csv');",
@@ -407,12 +530,14 @@ http.createServer((req, res) => {
         id: 'thread-pool',
         q: 'If Node.js has one thread, who reads the files?',
         a: 'libuv keeps a small team of helper threads (4 by default). File reads, crypto and DNS run there. Network sockets are handled by the operating system.',
+        analogy: 'The waiter never cooks. The kitchen has 4 cooks for files and crypto, and outside suppliers (the operating system) bring network and database answers.',
         points: ['Your JavaScript: 1 thread.', 'Helpers: 4 threads (UV_THREADPOOL_SIZE).', 'When a helper finishes, the result comes back to the event loop.'],
       },
       {
         id: 'await',
         q: 'Does "await" block the server?',
         a: 'No. await pauses only this one function. The event loop serves other requests while it waits.',
+        analogy: 'The waiter writes "table 5 is waiting for soup" on his pad and goes to the next table. When the soup is ready, he comes back to table 5 and continues.',
         code: {
           file: 'routes.js',
           code: "app.get('/users', async (req, res) => {\n  const users = await db.query('SELECT * FROM users'); // waiter is free here\n  res.json(users);\n});",
@@ -423,6 +548,7 @@ http.createServer((req, res) => {
         id: 'order',
         q: 'In what order does Node.js run things? (nextTick, promises, timers)',
         a: 'First all normal (sync) code. Then process.nextTick callbacks. Then promise callbacks. Timers like setTimeout wait for the next turn of the event loop.',
+        analogy: 'Before walking to the next table, the waiter finishes his notes: first the urgent sticky notes (nextTick), then the promised follow-ups (promises). Alarm-clock jobs (setTimeout) wait for his next round.',
         tryIt: {
           file: 'order.js',
           code: `console.log('1. sync code');
@@ -678,6 +804,12 @@ console.log('1. sync code again');`,
         say: 'I measure event loop delay with perf_hooks.monitorEventLoopDelay — a tool like Spread Pulse shows it live and names the slow route.',
       },
       {
+        id: 'iq-version',
+        q: 'Which Node.js version do you use in production?',
+        a: 'The Active LTS — today, Node.js 26.',
+        say: 'I use the Active LTS release in production — currently Node.js 26 — and the same major version in development and CI. I avoid Current releases and upgrade before a version reaches end-of-life.',
+      },
+      {
         id: 'iq-npm-ci',
         q: 'npm install vs npm ci?',
         a: 'npm install may update the lock file. npm ci installs exactly what the lock file says.',
@@ -732,6 +864,10 @@ console.log('1. sync code again');`,
       { term: 'Garbage collection', word: 'The cleaner', meaning: 'Frees memory nobody uses anymore.' },
       { term: 'Memory leak', word: 'Never cleaned', meaning: 'Memory that keeps growing until a crash.' },
       { term: 'Port', word: 'Door number', meaning: 'Where a server waits for connections.' },
+      { term: 'LTS', word: 'Long support', meaning: 'A version that gets fixes for about 2.5 years.' },
+      { term: 'Current release', word: 'Newest', meaning: 'Latest features, short support — not for production.' },
+      { term: 'EOL', word: 'No more fixes', meaning: 'End-of-life: upgrade to a supported version.' },
+      { term: 'nvm', word: 'Version switcher', meaning: 'Installs and switches Node.js versions.' },
       { term: 'npm', word: 'Package store', meaning: 'Downloads free code packages for you.' },
       { term: 'node_modules', word: 'Downloaded packages', meaning: 'The code your project depends on.' },
       { term: 'package-lock.json', word: 'Exact receipt', meaning: 'The exact versions that were installed.' },
